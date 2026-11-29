@@ -19,10 +19,7 @@
 ## הגדרה ב-Vercel
 
 1. Add New > Project, לבחור את הריפו `quiz`, ולוחצים Deploy (בלי לשנות הגדרות).
-2. מסד נתונים, Supabase:
-   - ב-Supabase: SQL Editor > New query, מדביקים את התוכן של `supabase/schema.sql` ולוחצים Run.
-   - ב-Vercel > Settings > Environment Variables מוסיפים `SUPABASE_URL` ו-`SUPABASE_SERVICE_ROLE_KEY` (מ-Supabase > Project Settings > API, המפתח הסודי, לא ה-anon). אפשר גם לחבר דרך Vercel > Storage > Supabase, וזה מוסיף אותם לבד.
-   - אם קודם השתמשתם ב-Upstash: אחרי ה-Redeploy פותחים פעם אחת `/api/migrate` כדי להעתיק את התוצאות. זה לא דורס ולא מוחק כלום.
+2. מסד נתונים: Storage > Create Database > Supabase > Connect. זה מוסיף לבד את כל המפתחות, והמשחק יוצר את הטבלאות בעצמו בפעם הראשונה (אפשר גם להריץ ידנית את `supabase/schema.sql`). אם קודם השתמשתם ב-Upstash, פותחים פעם אחת `/api/migrate` כדי להעתיק את התוצאות.
 3. Settings > Environment Variables: להוסיף `ANTHROPIC_API_KEY` עם מפתח מ-console.anthropic.com.
 4. Deployments > שלוש נקודות על האחרון > Redeploy, כדי שההגדרות ייכנסו.
 5. פותחים `/api/health` ובודקים שכתוב `"db":"supabase"` ו-`"db_ok":true`.
