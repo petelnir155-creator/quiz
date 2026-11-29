@@ -245,7 +245,7 @@ function norm(s){return String(s||"").replace(/[֑-ׇ]/g,"").replace(/["'`״׳.,
 // ---- storage (server: /api) ----
 async function call(path,opts){
   const r=await fetch(path,opts);let body=null;try{body=await r.json()}catch(e){}
-  if(!r.ok){const err=new Error((body&&body.error)||("http "+r.status));err.code=body&&body.error;err.status=r.status;throw err}
+  if(!r.ok){const err=new Error((body&&body.error)||("http "+r.status));err.code=body&&body.error;err.detail=body&&body.detail;err.status=r.status;throw err}
   return body;
 }
 const api={
@@ -547,7 +547,7 @@ async function finishGame(){
     try{const r=await api.save({kind:"play",date:S.today,player:S.me,answers:g.answers});
       if(!r.saved)S.practice=true;
       await poll(true);
-    }catch(e){$("#view").innerHTML=`<div class="card"><p>לא הצלחנו לשמור את התוצאה. בדקו את החיבור ונסו שוב.</p><button class="btn ghost" id="home">חזרה</button></div>`;bindCommon();return}
+    }catch(e){$("#view").innerHTML=`<div class="card"><p>לא הצלחנו לשמור את התוצאה. בדקי את החיבור ונסי שוב.</p><p class="small muted">קוד שגיאה: ${esc([e.status,e.code,e.detail].filter(Boolean).join(" / ")||e.message)}</p><button class="btn ghost" id="home">חזרה</button></div>`;bindCommon();return}
   }
   if(!S.db){ // offline play: show own answers only
     $("#view").innerHTML=`<div class="card"><h2>סיימת</h2>${g.answers.map((a,i)=>`<div class="grp"><div class="ans">${esc(a.text||"(בלי תשובה)")}</div></div>`).join("")}<p class="muted small">בלי שמירה משותפת אין ניקוד.</p><button class="btn ghost" id="home">חזרה</button></div>`;bindCommon();return}
