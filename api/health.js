@@ -9,7 +9,7 @@ const HELP = {
 };
 
 export default async function handler(req, res) {
-  const out = { db: null, db_ok: false, judge_key: !!process.env.ANTHROPIC_API_KEY, redis_still_connected: !!((pg || supabase) && redis && redis.name === "redis") };
+  const out = { db: null, db_ok: false, postgres_url: !!pg, judge_key: !!process.env.ANTHROPIC_API_KEY, redis_still_connected: !!((pg || supabase) && redis && redis.name === "redis") };
   try {
     const s = store(); out.db = s.name;
     await s.getState("2000-01-01");
