@@ -78,6 +78,10 @@ tr.lead td{color:var(--pink)}
 .tabs button{padding:6px 14px;background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:500}
 .tabs button[aria-pressed=true]{background:var(--pink);color:var(--pink-ink);border-color:var(--pink)}
 .crown{font-family:var(--display);font-size:20px}
+.rules-btn{flex:none;background:var(--pink-soft);color:var(--ink);padding:8px 16px;font-size:15px}
+.rules-btn[aria-pressed=true]{background:var(--pink);color:var(--pink-ink)}
+.rules ol,.rules ul{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:6px}
+.rules h3{color:var(--pink);margin-top:4px}
 input[type=range]{accent-color:var(--pink)}
 .rate-item{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid var(--line)}
 .linkbtn{background:none;color:var(--muted);padding:0;font-weight:500;text-decoration:underline;font-size:13px}
@@ -89,7 +93,8 @@ input[type=range]{accent-color:var(--pink)}
 <div class="wrap" id="app">
   <header class="top">
     <img src="logo.jpg" alt="לוגו הצוות">
-    <div><h1>הבויידעם של הצוות</h1><div class="sub" id="today-label">המשחק היומי</div></div>
+    <div style="flex:1;min-width:0"><h1>הבויידעם של הצוות</h1><div class="sub" id="today-label">המשחק היומי</div></div>
+    <button class="rules-btn" id="rules-btn" aria-pressed="false">החוקים</button>
   </header>
   <div id="view"><div class="card"><p class="muted">טוען…</p></div></div>
 </div>
@@ -348,10 +353,40 @@ const crownTitle=p=>p.f?"מלכת השבוע":"מלך השבוע";
 function render(){
   $("#today-label").textContent=hebDate(S.today);
   const v=$("#view");
-  if(!S.me){v.innerHTML=pickView();bindPick();return}
+  if(!S.me&&S.view!=="rules"){v.innerHTML=pickView();bindPick();return}
+  $("#rules-btn").setAttribute("aria-pressed",S.view==="rules");
   if(S.view==="game"){return} // game renders itself
+  if(S.view==="rules"){v.innerHTML=rulesView();bindCommon();return}
   if(S.view==="results"){v.innerHTML=resultsView();bindCommon();return}
   v.innerHTML=homeView();bindCommon();
+}
+function rulesView(){
+  const plan=dayPlan(S.today), star=PLAYERS.find(p=>p.id===plan.star);
+  return `<div class="card rules">
+    <h2>החוקים</h2>
+    <p>משחק קטן, אגו גדול. המטרה: לכתוב תשובה נכונה שאף אחד אחר בצוות לא חשב/ה עליה.</p>
+    <h3>מתי משחקים</h3>
+    <ul><li>מראשון עד חמישי. בשישי ושבת נחים (ומתכננים נקמה).</li>
+    <li>משחקים מתי שרוצים במהלך היום, אבל רק המשחק הראשון נספר. אחריו אפשר לשחק שוב לאימון, בלי השפעה על כלום.</li></ul>
+    <h3>מה יש בכל יום</h3>
+    <ul><li>7 סבבים, 30 שניות לכל סבב. נגמר הזמן? עוברים הלאה עם מה שהספקתם לכתוב.</li>
+    <li>5 קטגוריות פופ ישראלי, כמו "שיר של משינה" או "סלב ישראלי". כולם מקבלים את אותן קטגוריות.</li>
+    <li>שאלת משרד אחת, למשל "העובד/ת הכי מיותר/ת במשרד". פה אין תשובה לא נכונה, יש רק תשובה שכולם חשבו עליה.</li>
+    <li>שאלה אחת על כוכב/ת היום.</li></ul>
+    <h3>כוכב/ת היום ⭐</h3>
+    <ul><li>כל יום מישהו אחר הוא הכוכב/ת, וכל אחד מקבל את הכבוד פעם בשבוע.${isGameDay(S.today)?` היום זה <b>${esc(star.name)}</b>.`:""}</li>
+    <li>כל השאר עונים על אותה שאלה עליו/ה, למשל "חיה שהכי מתארת את…".</li>
+    <li>הכוכב/ת משחק/ת רק את 6 הסבבים הכלליים, ואז נותן/ת ציון 0 עד 100 לכל תשובה עליו/ה. כן, זה הרגע לסגור חשבונות.</li>
+    <li>הכוכב/ת צובר/ת נקודות לטבלה השבועית, אבל לא יכול/ה לזכות באותו יום.</li></ul>
+    <h3>השופט והנדירות</h3>
+    <ul><li>שופט AI בודק את תשובות הפופ. הוא מקל: שגיאות כתיב, שמות חלקיים וכינויים עוברים, וספק תמיד לטובת השחקן.</li>
+    <li>הוא גם מאחד תשובות שמתכוונות לאותו דבר. "אריק" ו"אריק איינשטיין" נחשבות לאותה תשובה.</li>
+    <li>${SHOW_SCORES?"ניקוד לפי נדירות: תשובה שרק את/ה כתבת שווה 100, שניים 60, שלושה 40, ארבעה 20, כולם 10, ותשובה שגויה 0.":"ככל שפחות אנשים כתבו את התשובה שלך, ככה היא שווה יותר. תשובה ייחודית היא המטרה."}</li>
+    <li>השופט פסל לך תשובה נכונה? במסך התוצאות יש כפתור <b>ערעור</b>, ורק מי שכתב/ה את התשובה רואה אותו. ערעור מקבל את התשובה, אז תשתמשו בו ביושר (או לפחות בחן).</li></ul>
+    <h3>טבלה</h3>
+    <ul><li>השבוע מתחיל ביום ראשון. מי שמוביל/ה בסוף השבוע הוא מלך או מלכת השבוע 👑</li></ul>
+    <div class="row"><button class="btn ghost" id="home">חזרה</button></div>
+  </div>`;
 }
 function pickView(){
   return `<div class="card"><h2>מי משחק/ת?</h2><p class="muted">בוחרים פעם אחת, והדפדפן יזכור.</p>
@@ -497,6 +532,7 @@ async function finishGame(){
   S.practiceDone=S.practice;S.view="results";render();scrollTo(0,0);maybeJudge();
 }
 
+$("#rules-btn").onclick=()=>{if(S.view==="game")return;S.view=S.view==="rules"?"home":"rules";render();scrollTo(0,0)};
 render();
 initDb();
 setInterval(()=>{const k=dateKey();if(k!==S.today&&S.view!=="game"){S.today=k;S.plays=[];S.judge=null;S.appeals={};S.ratings={};lastState="";poll(true)}},60000);
