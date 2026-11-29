@@ -83,6 +83,7 @@ tr.lead td{color:var(--pink)}
 .rules ol,.rules ul{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:6px}
 .rules h3{color:var(--pink);margin-top:4px}
 input[type=range]{accent-color:var(--pink)}
+.ack{background:var(--pink-soft);border-radius:12px;padding:10px 14px;font-weight:700;font-size:17px;overflow-wrap:anywhere}
 .rate-item{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid var(--line)}
 .linkbtn{background:none;color:var(--muted);padding:0;font-weight:500;text-decoration:underline;font-size:13px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -509,14 +510,21 @@ function showRound(){
     <h2 class="cat">${esc(r.title)}</h2>
     ${r.cond?`<div class="cond">התנאי: ${esc(r.cond)}</div>`:""}
     <form id="f" autocomplete="off"><input type="text" id="ans" maxlength="80" placeholder="התשובה שלך" aria-label="התשובה שלך"></form>
+    <div class="ack" id="ack" role="status" hidden></div>
     <div class="row"><button class="btn" id="next">${g.i===g.rounds.length-1?"סיום":"הבא"}</button></div>
   </div>`;
   const inp=$("#ans");inp.focus();
   const t0=performance.now();
-  const submit=()=>{clearInterval(tick);g.answers.push({cid:r.cid,text:inp.value.trim().slice(0,80)});g.i++;g.i<g.rounds.length?showRound():finishGame()};
-  $("#f").onsubmit=e=>{e.preventDefault();submit()};$("#next").onclick=submit;
+  let sent=false;
+  const submit=(timeUp)=>{if(sent)return;sent=true;clearInterval(tick);
+    const text=inp.value.trim().slice(0,80);g.answers.push({cid:r.cid,text});
+    // a short pause with a confirmation, so the next question doesn't jump in right away
+    inp.disabled=true;$("#next").disabled=true;
+    const ack=$("#ack");ack.textContent=text?`✓ נקלט: ${text}`:(timeUp===true?"⏰ נגמר הזמן":"עברת בלי תשובה");ack.hidden=false;
+    setTimeout(()=>{g.i++;g.i<g.rounds.length?showRound():finishGame()},1000)};
+  $("#f").onsubmit=e=>{e.preventDefault();submit()};$("#next").onclick=()=>submit();
   clearInterval(tick);tick=setInterval(()=>{const left=Math.max(0,ROUND_SECS-(performance.now()-t0)/1000);
-    $("#secs").textContent=Math.ceil(left);$("#bar").style.transform=`scaleX(${left/ROUND_SECS})`;if(left<=0)submit()},100);
+    $("#secs").textContent=Math.ceil(left);$("#bar").style.transform=`scaleX(${left/ROUND_SECS})`;if(left<=0)submit(true)},100);
 }
 async function finishGame(){
   const g=S.game;S.game=null;
