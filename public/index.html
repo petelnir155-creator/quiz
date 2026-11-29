@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="logo.jpg">
+<title>הבויידעם של הצוות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Secular+One&family=Heebo:wght@400;500;700;800&display=swap">
+<style>
+/* Layout: one narrow centered column, like a phone game card. Pink taken from the team logo. */
+:root{
+  --bg:#fff4f8; --surface:#ffffff; --ink:#3a0a1f; --muted:#8a5468; --line:#f6cfdf;
+  --pink:#e70050; --pink-soft:#ffd8e6; --pink-ink:#ffffff; --gold:#c98a00; --bad:#9a8a91;
+  --display:"Secular One","Heebo",system-ui,sans-serif; --body:"Heebo",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1c0a13; --surface:#2a1020; --ink:#ffe9f1; --muted:#d39ab2; --line:#4a1d33;
+  --pink:#ff3d82; --pink-soft:#4a1630; --pink-ink:#ffffff; --gold:#ffc94a; --bad:#8d7480; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1c0a13; --surface:#2a1020; --ink:#ffe9f1; --muted:#d39ab2; --line:#4a1d33;
+  --pink:#ff3d82; --pink-soft:#4a1630; --pink-ink:#ffffff; --gold:#ffc94a; --bad:#8d7480; color-scheme:dark}
+html{direction:rtl}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
+header.top{display:flex;align-items:center;gap:14px}
+header.top img{width:72px;height:72px;border-radius:50%;flex:none;box-shadow:0 0 0 3px var(--pink-soft)}
+header.top h1{font-size:28px;line-height:1.1;color:var(--pink)}
+header.top .sub{color:var(--muted);font-size:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.muted{color:var(--muted)} .small{font-size:13px}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:12px 22px;font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.btn{background:var(--pink);color:var(--pink-ink);font-size:18px}
+.btn.ghost{background:var(--pink-soft);color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.players button{background:var(--pink-soft);color:var(--ink);font-family:var(--display);font-size:22px;font-weight:400;padding:18px 10px;border-radius:16px}
+.players button:hover{background:var(--pink);color:var(--pink-ink)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:4px 12px;border-radius:999px;background:var(--pink-soft);font-size:14px}
+.chip.done{background:var(--pink);color:var(--pink-ink)}
+.ladder{display:flex;gap:6px;flex-wrap:wrap;font-size:13px}
+.ladder span{border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-variant-numeric:tabular-nums}
+/* game */
+.round-no{font-size:14px;color:var(--muted);letter-spacing:.04em}
+.cat{font-size:30px;line-height:1.2}
+.cond{font-weight:700;color:var(--pink)}
+.timer{height:10px;background:var(--pink-soft);border-radius:999px;overflow:hidden}
+.timer i{display:block;height:100%;background:var(--pink);width:100%;transform-origin:right}
+.secs{font-family:var(--display);font-size:22px;font-variant-numeric:tabular-nums;color:var(--pink)}
+input[type=text]{font:inherit;font-size:20px;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%;box-sizing:border-box}
+.banner{background:var(--pink-soft);border-radius:12px;padding:10px 14px;font-size:14px}
+/* results */
+.res-round{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:6px}
+.res-round:first-of-type{border-top:0;padding-top:0}
+.res-round h3{font-size:19px}
+.grp{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.grp .ans{min-width:0;overflow-wrap:anywhere}
+.grp .who{color:var(--muted);font-size:13px}
+.pts{font-size:15px;font-family:var(--display);color:var(--pink);font-variant-numeric:tabular-nums;flex:none}
+.grp.bad .ans{color:var(--bad)}
+.why{font-size:13px;color:var(--muted);margin-top:2px}
+.tag{display:inline-block;font-family:var(--body);font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--pink-soft);color:var(--ink);white-space:nowrap}
+.tag.uniq{background:var(--pink);color:var(--pink-ink)}
+.tag.no{background:transparent;border:1px solid var(--line);color:var(--bad)}
+.grp.bad .pts{color:var(--bad)}
+.grp.me .ans{font-weight:800}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:8px 4px;text-align:right;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--muted);font-weight:500}
+td.num{text-align:left;font-family:var(--display);font-size:18px}
+tr.lead td{color:var(--pink)}
+.tabs{display:flex;gap:6px}
+.tabs button{padding:6px 14px;background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:500}
+.tabs button[aria-pressed=true]{background:var(--pink);color:var(--pink-ink);border-color:var(--pink)}
+.crown{font-family:var(--display);font-size:20px}
+.linkbtn{background:none;color:var(--muted);padding:0;font-weight:500;text-decoration:underline;font-size:13px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="app">
+  <header class="top">
+    <img src="logo.jpg" alt="לוגו הצוות">
+    <div><h1>הבויידעם של הצוות</h1><div class="sub" id="today-label">המשחק היומי</div></div>
+  </header>
+  <div id="view"><div class="card"><p class="muted">טוען…</p></div></div>
+</div>
+
+<script>
+// מאגר קטגוריות — [כותרת, תנאי (אופציונלי)]
+const POP = [
+["שיר של אריק איינשטיין"],["שיר של שלמה ארצי"],["שיר של עומר אדם"],["שיר של נועה קירל"],["שיר של משינה"],
+["שיר של כוורת"],["שיר של אתניקס"],["שיר של הפרויקט של עידן רייכל"],["שיר של אייל גולן"],["שיר של שרית חדד"],
+["שיר של זהבה בן"],["שיר של אביב גפן"],["שיר של ריטה"],["שיר של הדג נחש"],["שיר של טיפקס"],
+["שיר של סטטיק ובן אל"],["שיר של עברי לידר"],["שיר של שלום חנוך"],["שיר של מאיר אריאל"],["שיר של יהורם גאון"],
+["שיר של חוה אלברשטיין"],["שיר של עדן בן זקן"],["שיר של היהודים"],["שיר של מוש בן ארי"],["שיר של משה פרץ"],
+["שיר של יהודית רביץ"],["שיר של גידי גוב"],["שיר של ברי סחרוף"],["שיר של אהוד בנאי"],["שיר של שלומי שבת"],
+["זמר או זמרת ישראלים","השם הפרטי מתחיל באות א'"],["זמר או זמרת ישראלים","שם המשפחה מתחיל באות ש'"],
+["שיר ישראלי","יש בשם השיר שם של עיר או מקום"],["שיר ישראלי","יש בשם השיר שם של אישה"],["שיר ישראלי","יש בשם השיר צבע"],
+["שיר ישראלי","יש בשם השיר מספר"],["שיר ישראלי","יש בשם השיר ים, חוף או גלים"],["שיר אירוויזיון ישראלי"],
+["להקה ישראלית","פעלה בשנות ה-70 או ה-80"],["להקה ישראלית","פעלה מ-2000 ואילך"],["שיר של להקה צבאית"],
+["שיר שמושר בטקסי יום הזיכרון"],["שיר ילדים ישראלי"],["שיר מזרחי ישראלי","יצא לפני שנת 2000"],["ראפר או ראפרית ישראלים"],
+["שיר שתמיד מתנגן בחתונות ישראליות"],["מתמודד או מתמודדת מ'כוכב נולד'"],["שופט או שופטת בתוכנית ריאליטי מוזיקלית ישראלית"],
+["שיר של נעמי שמר"],["דואט ישראלי","שיר ששרים בו שני זמרים או יותר"],
+["סדרה קומית ישראלית"],["סדרה ישראלית שאפשר לראות בנטפליקס"],["דמות מ'קופה ראשית'"],["דמות מ'הפיג'מות'"],["דמות מ'השמיניה'"],
+["דמות מ'רמזור'"],["דמות מ'עבודה ערבית'"],["דמות מ'שטיסל'"],["דמות מ'פאודה'"],["דמות מ'החממה'"],
+["דמות מתוכנית ילדים ישראלית"],["מתמודד או מתמודדת מ'האח הגדול'"],["מתמודד או מתמודדת מ'הישרדות'"],["תוכנית ריאליטי ישראלית"],
+["מגיש או מגישת חדשות ישראלים"],["מנחה טלוויזיה ישראלי"],["מערכון או דמות מ'ארץ נהדרת'"],["מערכון או דמות של 'הגשש החיוור'"],
+["תוכנית ילדים ישראלית"],["סדרת נוער ישראלית"],["סדרה ישראלית שקיבלה גרסה אמריקאית"],["דמות מ'החיים זה לא הכל'"],
+["דמות מ'הבורר'"],["דמות מ'שמש'"],["תוכנית טלוויזיה ישראלית משנות ה-90"],["שחקן או שחקנית בתפקיד ראשי בסדרה ישראלית"],
+["דמות מ'שבאבניקים'"],["סדרת מתח או ריגול ישראלית"],["קומיקאי או קומיקאית ישראלים"],["סטנדאפיסט או סטנדאפיסטית ישראלים"],
+["מתמודד או מתמודדת מ'מאסטר שף'"],["שף או שפית ישראלים מהטלוויזיה"],["תוכנית בישול ישראלית"],["דמות מ'קרובים קרובים'"],
+["מערכון או דמות מ'החמישייה הקאמרית'"],["דמות מ'זהו זה!'"],["תוכנית סאטירה ישראלית"],
+["סרט ישראלי"],["סרט קומי ישראלי"],["סרט ישראלי שהיה מועמד לאוסקר"],["סרט בורקס"],["דמות מ'גבעת חלפון אינה עונה'"],
+["דמות מ'אסקימו לימון'"],["ציטוט מסרט ישראלי"],["דמות מהסרט 'הלהקה'"],["שחקן או שחקנית ישראלים שהופיעו בהוליווד"],
+["סרט של אפרים קישון"],["סרט ישראלי שעוסק בצבא"],["במאי או במאית ישראלים"],["סרט ישראלי","יצא מ-2010 ואילך"],
+["שחקן או שחקנית ישראלים","השם הפרטי מתחיל באות ד'"],["דמות מ'מבצע סבתא'"],["סרט ילדים ישראלי"],["שחקן או שחקנית מ'אסקימו לימון'"],
+["שחקן כדורגל ישראלי"],["שחקן שהיה במכבי תל אביב","כדורגל או כדורסל"],["שחקן שהיה בהפועל באר שבע"],["שחקן שהיה במכבי חיפה"],
+["שחקן שהיה בבית״ר ירושלים"],["שחקן בנבחרת ישראל בכדורגל"],["קבוצת כדורגל ישראלית"],["אצטדיון או היכל ספורט בישראל"],
+["כדורסלן ישראלי"],["ספורטאי או ספורטאית ישראלים עם מדליה אולימפית"],["שדר או פרשן ספורט ישראלי"],["מאמן כדורגל ישראלי"],
+["כדורגלן ישראלי ששיחק באירופה"],["ענף ספורט שישראל זכתה בו במדליה אולימפית"],["ספורטאי או ספורטאית ישראלים","לא מכדורגל ולא מכדורסל"],
+["שחקן זר מפורסם שהיה בליגה הישראלית"],
+["משפיען או משפיענית רשת ישראלים"],["מם ישראלי"],["יוטיובר או יוטיוברית ישראלים"],["אפליקציה או סטארט-אפ ישראלי"],
+["פודקאסט ישראלי"],["סרטון ויראלי ישראלי"],["ביטוי סלנג ישראלי"],["טיקטוקר או טיקטוקרית ישראלים"],["אתר אינטרנט ישראלי"],
+["משפט קלאסי מ'הגשש החיוור'"],["מאכל ישראלי קלאסי"],["משחק ילדות ישראלי"],["דמות מספר ילדים ישראלי"],["ספר ילדים ישראלי"],
+["סופר או סופרת ישראלים"],["משורר או משוררת עבריים"],["ראש ממשלה של ישראל"],["נשיא או נשיאה של ישראל"],
+["עיר בישראל","מתחילה באות ק'"],["יישוב בישראל","השם שלו הוא שם של פרי, עץ או צמח"],["רחוב מפורסם בתל אביב"],["חוף ים בישראל"],
+["שכונה בירושלים"],["מועדון או מקום בילוי מיתולוגי בתל אביב"],["חג יהודי"],["מאכל של חג"],["מילה שאליעזר בן יהודה המציא"],
+["מילת סלנג שמגיעה מערבית"],["גיבור או גיבורת ספר ילדים עברי"],["אישיות טלוויזיה ישראלית משנות ה-80"],["פוליטיקאי או פוליטיקאית שכיהנו כשרים"],
+["אוכל רחוב ישראלי"],["מילה שמופיעה ב'התקווה'"],["שיר ארץ ישראלי לשירה בציבור"],["מנהג או סמל של יום העצמאות"],
+["שיר של נתן גושן"],["שיר של אושר כהן"],["שיר של אתי אנקרי"],["שיר של החברים של נטשה"],["שיר של שב״ק ס'"],
+["שיר של ג'ירפות"],["שיר של מרגלית צנעני"],["שיר של קרן פלס"],["שיר של הראל סקעת"],["שיר שכתב אהוד מנור"],
+["שיר של יהודה פוליקר"],["שיר של דודו טסה"],["שיר של נינט טייב"],["שיר של חנן בן ארי"],["שיר של ישי ריבו"],
+["שיר של עוזי חיטמן"],["שיר של מירי מסיקה"],["שיר של אביתר בנאי"],["שיר של רוני דלומי"],["שיר של התקווה 6"],
+["מקום בישראל","מתחיל באות ב'"],["כדורגלן ישראלי","שם המשפחה נגמר באות י'"],["שחקן או שחקנית ישראלים","השם הפרטי מתחיל באות מ'"],
+["שיר ישראלי","יש בשם השיר חיה"],["שיר ישראלי","יש בשם השיר אוכל"],["דמות מ'בנות הזהב'"]
+];
+
+// שאלה יומית על חבר/ת צוות — {n} יוחלף בשם. השאלה לא מוצגת למי שהיא עליו/ה.
+const TEAM = [
+"שיר שמזכיר לך את {n}","מילה אחת שמתארת את {n}","המנה הכי '{n}' בוולט","דמות מסדרה ישראלית שהכי דומה ל{n}",
+"שחקן או שחקנית שיגלמו את {n} בסרט","עיר בעולם שהכי מתאימה ל{n}","האימוג'י שהכי מתאר את {n}","מקצוע אחר שהיה מתאים ל{n}",
+"משפט מסרט או סדרה שמתאים ל{n}","יעד לחופשה שהכי מתאים ל{n}","להקה ישראלית שהכי מתאימה ל{n}","חיה שהכי מתארת את {n}",
+"תוכנית ריאליטי ש{n} הכי מתאים/ה לה","תחביב סודי שאולי יש ל{n}","שיר הכניסה של {n} לחדר ישיבות","משפט ש{n} אומר/ת הרבה",
+"סלב ישראלי שהכי דומה ל{n}","סופר-כוח שמתאים ל{n}","משקה שהכי מתאים ל{n}","מקום בתל אביב שהכי מתאים ל{n}",
+"דמות תנ״כית שהכי מתאימה ל{n}","מה {n} לוקח/ת לאי בודד","ז'אנר מוזיקלי שהכי מתאים ל{n}","הדבר הראשון ש{n} עושה בבוקר במשרד",
+"פריט במשרד שהכי מזכיר את {n}","מאכל שמזכיר לך את {n}","שם לאוטוביוגרפיה של {n}","תכונה ש{n} מביא/ה לצוות",
+"דמות מצוירת שהכי דומה ל{n}","מה {n} היה/תה בחיים קודמים"
+];
+
+const PLAYERS=[{id:"adi",name:"עדי",f:1},{id:"dana",name:"דנה",f:1},{id:"malka",name:"מלכה",f:1},{id:"yaara",name:"יערה",f:1},{id:"nir",name:"ניר",f:0}];
+const PNAME=Object.fromEntries(PLAYERS.map(p=>[p.id,p.name]));
+const ROUND_SECS=30, POP_PER_DAY=6;
+// בשלב הזה בלי ניקוד: הנקודות עדיין מחושבות ונשמרות ברקע, רק לא מוצגות. להחזיר ניקוד: true
+const SHOW_SCORES=false;
+// ניקוד: תשובה נכונה ויחידה 100, משותפת לשניים 60, לשלושה 40, לארבעה 20, לחמישה 10. שגויה או ריקה 0.
+const LADDER={1:100,2:60,3:40,4:20,5:10};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+// ---- dates (Israel time) ----
+function dateKey(d=new Date()){return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jerusalem",year:"numeric",month:"2-digit",day:"2-digit"}).format(d)}
+function dayNum(k){const [y,m,d]=k.split("-").map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)}
+function keyFromNum(n){return new Date(n*864e5).toISOString().slice(0,10)}
+function hebDate(k){const [y,m,d]=k.split("-").map(Number);return new Intl.DateTimeFormat("he-IL",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"}).format(new Date(Date.UTC(y,m-1,d)))}
+function weekStart(k){const n=dayNum(k);const dow=new Date(n*864e5).getUTCDay();return n-dow} // Sunday
+
+// ---- deterministic daily rounds ----
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const ORDER=(()=>{const r=rng(20261129);const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const isMusic=i=>/^(שיר|זמר|להקה|ראפר|דואט)/.test(POP[i][0]);
+  const m=sh(POP.map((_,i)=>i).filter(isMusic)),o=sh(POP.map((_,i)=>i).filter(i=>!isMusic(i)));
+  // spread music evenly between the other categories
+  const out=[];let mi=0,oi=0;const ratio=m.length/(m.length+o.length);
+  while(mi<m.length||oi<o.length){if(oi>=o.length||(mi<m.length&&(mi+1)/(out.length+1)<=ratio+1e-9))out.push(m[mi++]);else out.push(o[oi++])}
+  return out})();
+const TORDER=(()=>{const r=rng(777);const a=TEAM.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a})();
+const EPOCH=dayNum("2026-11-29");
+function dayPlan(k){
+  const n=dayNum(k)-EPOCH, N=ORDER.length, base=(((n*(POP_PER_DAY+1))%N)+N)%N;
+  const pop=[];for(let i=0;i<POP_PER_DAY+1;i++){const idx=ORDER[(base+i)%N];pop.push({cid:"p"+idx,type:"pop",title:POP[idx][0],cond:POP[idx][1]||""})}
+  const shift=(((n%4)+4)%4)+1, T=TEAM.length; // 1..4, so nobody gets a question about themselves
+  const team={};PLAYERS.forEach((asker,i)=>{const subj=PLAYERS[(i+shift)%5],si=(i+shift)%5;
+    const t=TORDER[(((n*5+si)%T)+T)%T];
+    team[asker.id]={cid:"t"+t+"-"+subj.id,type:"team",title:gender(TEAM[t].replaceAll("{n}",subj.name),subj.f),cond:"",subject:subj.id,asker:asker.id}});
+  return {shared:pop.slice(0,POP_PER_DAY), team};
+}
+function roundsFor(k,pid){const p=dayPlan(k);return [...p.shared, p.team[pid]]}
+function allRounds(k){const p=dayPlan(k);return [...p.shared,...PLAYERS.map(x=>p.team[x.id])]}
+function gender(txt,f){return txt.replace(/(\S+)\/(תה|ה|ת)(?=\s|$)/g,(m,w,suf)=>f?(w==="היה"?"הייתה":w.replace(/[םןץףך]$/,c=>({"ם":"מ","ן":"נ","ץ":"צ","ף":"פ","ך":"כ"})[c])+suf):w)}
+function teamAbout(k,pid){const p=dayPlan(k);return Object.values(p.team).find(r=>r.subject===pid)}
+
+// ---- state ----
+const S={me:ls.get("boydem.me"),today:dateKey(),db:null,plays:[],scores:{},judge:null,appeals:{},ratings:{},tab:"week",view:"home",game:null,practice:false,judging:false,dbState:"loading"};
+
+function norm(s){return String(s||"").replace(/[֑-ׇ]/g,"").replace(/["'`״׳.,!?\-–_()]/g," ").replace(/\s+/g," ").trim().toLowerCase()}
+
+// ---- storage (server: /api) ----
+async function call(path,opts){
+  const r=await fetch(path,opts);let body=null;try{body=await r.json()}catch(e){}
+  if(!r.ok){const err=new Error((body&&body.error)||("http "+r.status));err.code=body&&body.error;err.status=r.status;throw err}
+  return body;
+}
+const api={
+  state:d=>call("/api/state?date="+encodeURIComponent(d)),
+  save:b=>call("/api/save",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}),
+  judge:b=>call("/api/judge",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)}),
+};
+let lastState="",polling=false;
+async function poll(force){
+  if(polling&&!force)return;polling=true;
+  try{
+    const st=await api.state(S.today);
+    S.db=true;if(S.dbState!=="ok"){S.dbState="ok";lastState=""}
+    const sig=JSON.stringify(st);if(sig===lastState)return;lastState=sig;
+    S.plays=st.plays||[];S.judge=st.judge||null;S.appeals=st.appeals||{};S.ratings=st.ratings||{};S.scores=st.scores||{};
+    render();maybeJudge();saveScores();
+  }catch(e){
+    if(e.code==="db_missing"){S.db=null;S.dbState="none"}else if(!S.db){S.dbState="error"}else{S.dbState="slow"}
+    render();
+  }finally{polling=false}
+}
+async function initDb(){
+  await poll(true);
+  setInterval(()=>{if(document.visibilityState==="visible")poll()},5000);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")poll()});
+}
+
+function myPlay(){return S.plays.find(p=>p.player===S.me)}
+
+// ---- judging ----
+function signature(plays){
+  const m={};for(const p of plays)for(const a of p.answers){const t=norm(a.text);if(!t||a.cid[0]!=="p")continue;(m[a.cid]=m[a.cid]||new Set()).add(t)}
+  return "v3"+JSON.stringify(Object.keys(m).sort().map(c=>[c,[...m[c]].sort()]));
+}
+let judgeRunning=false;
+async function maybeJudge(){
+  if(!S.db||!myPlay()||judgeRunning)return;
+  const sig=signature(S.plays);
+  if(S.judge&&S.judge.sig===sig&&S.judge.by==="ai"){await saveScores();return}
+  if(S.failedSig===sig)return;
+  judgeRunning=true;S.judging=true;render();
+  try{
+    const rounds=allRounds(S.today).filter(r=>r.type==="pop").map(r=>{
+      const set=new Map();for(const p of S.plays)for(const a of p.answers)if(a.cid===r.cid&&norm(a.text))set.set(norm(a.text),a.text.trim());
+      return {cid:r.cid,category:r.title,condition:r.cond||null,answers:[...set.values()]};
+    }).filter(r=>r.answers.length);
+    const out=await api.judge({date:S.today,sig,rounds});
+    if(out.pending){return} // someone else's browser is judging right now; the next refresh brings the result
+    S.judge=out.judge;S.judgeError=null;await saveScores();
+  }catch(e){
+    S.failedSig=sig;
+    if(!S.judge||S.judge.sig!==sig) await writeJudge(sig,fallbackVerdicts(),"fallback");
+    S.judgeError=e&&e.code==="rate_limited"?"השופט עמוס כרגע, ננסה שוב בכניסה הבאה.":"השופט לא זמין כרגע. בינתיים כל תשובה שאינה ריקה נחשבת נכונה, והשוואה היא לפי כתיב זהה.";
+  }finally{judgeRunning=false;S.judging=false;render()}
+}
+function fallbackVerdicts(){const v={};for(const p of S.plays)for(const a of p.answers){const t=norm(a.text);if(!t||a.cid[0]!=="p")continue;(v[a.cid]=v[a.cid]||{})[t]={ok:true,g:t}}return v}
+async function writeJudge(sig,verdicts,by){
+  const doc={sig,verdicts,by,at:new Date().toISOString()};
+  S.judge=doc;try{await api.save({kind:"judge",date:S.today,doc})}catch(e){}
+  await saveScores();
+}
+function computeDay(){
+  const res={rounds:{},totals:{}};
+  const v=(S.judge&&S.judge.verdicts)||{};
+  for(const p of S.plays)res.totals[p.player]=0;
+  res.team=[];
+  for(const r of allRounds(S.today)){
+    if(r.type==="team"){const p=S.plays.find(x=>x.player===r.asker);if(!p)continue;const a=p.answers.find(x=>x.cid===r.cid);
+      const rt=S.ratings[r.subject];const item={round:r,text:a?a.text:"",rating:rt?rt.score:null};res.team.push(item);
+      if(item.rating!=null)res.totals[r.asker]+=item.rating;continue}
+    const groups=new Map(),bad=[];
+    for(const p of S.plays){const a=p.answers.find(x=>x.cid===r.cid);if(!a)continue;const t=norm(a.text);
+      const ver=t&&v[r.cid]&&v[r.cid][t];
+      if(!t){bad.push({who:p.player,text:"(בלי תשובה)",empty:true});continue}
+      if(!ver){bad.push({who:p.player,text:a.text,pending:true});continue}
+      if(!ver.ok&&!(S.appeals[r.cid]&&S.appeals[r.cid][t])){bad.push({who:p.player,text:a.text,reason:ver.r||"",cid:r.cid,t});continue}
+      const g=norm(ver.g)||t;if(!groups.has(g))groups.set(g,{label:ver.g,who:[],texts:[]});const G=groups.get(g);G.who.push(p.player);G.texts.push(a.text)}
+    const list=[...groups.values()].map(G=>({...G,pts:LADDER[G.who.length]||10}));
+    list.forEach(G=>G.who.forEach(w=>res.totals[w]+=G.pts));
+    list.sort((a,b)=>b.pts-a.pts);
+    res.rounds[r.cid]={round:r,groups:list,bad};
+  }
+  return res;
+}
+async function saveScores(){
+  if(!S.db)return;
+  const {totals}=computeDay();
+  const final=!!S.judge&&S.judge.by==="ai";
+  const cur=S.scores[S.today];
+  if(cur&&JSON.stringify(cur.totals)===JSON.stringify(totals)&&cur.final===final)return;
+  const doc={date:S.today,totals,final,players:Object.keys(totals).length};
+  S.scores[S.today]=doc;
+  try{await api.save({kind:"scores",date:S.today,doc})}catch(e){}
+}
+
+// ---- leaderboard ----
+function board(kind){
+  const t=S.today, ws=weekStart(t), month=t.slice(0,7);
+  const inRange=k=>kind==="week"?(dayNum(k)>=ws&&dayNum(k)<ws+7):kind==="lastweek"?(dayNum(k)>=ws-7&&dayNum(k)<ws):k.slice(0,7)===month;
+  const tot={},days={};PLAYERS.forEach(p=>{tot[p.id]=0;days[p.id]=0});
+  for(const k in S.scores){if(!inRange(k))continue;const s=S.scores[k].totals||{};for(const id in s){if(id in tot){tot[id]+=s[id];days[id]++}}}
+  return PLAYERS.map(p=>({...p,score:tot[p.id],days:days[p.id]})).sort((a,b)=>b.score-a.score);
+}
+const crownTitle=p=>p.f?"מלכת השבוע":"מלך השבוע";
+
+// ---- views ----
+function render(){
+  $("#today-label").textContent=hebDate(S.today);
+  const v=$("#view");
+  if(!S.me){v.innerHTML=pickView();bindPick();return}
+  if(S.view==="game"){return} // game renders itself
+  if(S.view==="results"){v.innerHTML=resultsView();bindCommon();return}
+  v.innerHTML=homeView();bindCommon();
+}
+function pickView(){
+  return `<div class="card"><h2>מי משחק/ת?</h2><p class="muted">בוחרים פעם אחת, והדפדפן יזכור.</p>
+  <div class="players">${PLAYERS.map(p=>`<button data-pick="${p.id}">${esc(p.name)}</button>`).join("")}</div></div>`;
+}
+function bindPick(){document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{S.me=b.dataset.pick;ls.set("boydem.me",S.me);render()})}
+function storageNote(){
+  if(S.dbState==="none")return `<div class="banner">השמירה המשותפת עוד לא מחוברת (חסר מסד נתונים בהגדרות Vercel). אפשר לשחק, אבל התוצאה לא תישמר.</div>`;
+  if(S.dbState==="slow")return `<div class="banner">התוצאות המשותפות עוד לא נטענו. אם זה נמשך, כדאי לרענן את הדף.</div>`;
+  if(S.dbState==="error")return `<div class="banner">לא הצלחנו לקרוא את התוצאות המשותפות.</div>`;
+  return "";
+}
+function homeView(){
+  const me=PLAYERS.find(p=>p.id===S.me), played=myPlay(), plan=dayPlan(S.today);
+  const who=PLAYERS.map(p=>`<span class="chip ${S.plays.some(x=>x.player===p.id)?"done":""}">${esc(p.name)}${S.plays.some(x=>x.player===p.id)?" ✓":""}</span>`).join("");
+  const wk=board("week"),lw=board("lastweek"),mo=board("month");
+  const rows=(S.tab==="week"?wk:mo);
+  const leader=wk[0]&&wk[0].score>0?wk[0]:null, lastKing=lw[0]&&lw[0].score>0?lw[0]:null;
+  return `${storageNote()}${rateCard()}
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h2>שלום ${esc(me.name)}</h2><button class="linkbtn" id="switch">לא ${esc(me.name)}? החלפת שחקן</button></div>
+    <p>7 סבבים, 30 שניות לכל סבב. ${SHOW_SCORES?"כתבו תשובה נכונה שאף אחד אחר בצוות לא יחשוב עליה.":"כתבו תשובה נכונה, ועדיף כזו שאף אחד אחר בצוות לא יחשוב עליה."} אחד הסבבים הוא שאלה על מישהו מהצוות, ומי שהשאלה עליו/ה נותן/ת ציון לתשובה.</p>
+    ${SHOW_SCORES?`<div class="ladder"><span>לבד: 100</span><span>שניים: 60</span><span>שלושה: 40</span><span>ארבעה: 20</span><span>כולם: 10</span><span>שגוי: 0</span></div>`:""}
+    ${played?`<div class="banner">כבר שיחקת היום, והתוצאה הראשונה שלך נשמרה. אפשר לשחק שוב לאימון, זה לא ייספר.</div>`:""}
+    <div class="row">
+      <button class="btn" id="start">${played?"משחק אימון":"מתחילים"}</button>
+      ${played?`<button class="btn ghost" id="show-res">תוצאות היום</button>`:""}
+    </div>
+    <div class="small muted">מי כבר שיחק היום:</div><div class="chips">${who}</div>
+  </div>
+  ${SHOW_SCORES?`<div class="card">
+    <div class="row" style="justify-content:space-between"><h2>טבלה</h2>
+      <div class="tabs"><button data-tab="week" aria-pressed="${S.tab==="week"}">השבוע</button><button data-tab="month" aria-pressed="${S.tab==="month"}">החודש</button></div></div>
+    ${S.tab==="week"&&leader?`<div class="crown">👑 ${esc(crownTitle(leader))} כרגע: ${esc(leader.name)}</div>`:""}
+    ${S.tab==="week"&&lastKing?`<div class="small muted">בשבוע שעבר: ${esc(lastKing.name)} עם ${lastKing.score} נקודות</div>`:""}
+    <table><thead><tr><th>שחקן</th><th>ימים</th><th style="text-align:left">נקודות</th></tr></thead><tbody>
+    ${rows.map((p,i)=>`<tr class="${i===0&&p.score>0?"lead":""}"><td>${esc(p.name)}</td><td>${p.days}</td><td class="num">${p.score}</td></tr>`).join("")}
+    </tbody></table>
+    <div class="small muted">השבוע מתחיל ביום ראשון. נספרת רק התוצאה הראשונה של כל יום.</div>
+  </div>`:""}`;
+}
+function rateCard(){
+  const r=teamAbout(S.today,S.me);if(!r)return "";
+  const p=S.plays.find(x=>x.player===r.asker);if(!p)return "";
+  const a=p.answers.find(x=>x.cid===r.cid);const text=a&&a.text?a.text:"";
+  const cur=S.ratings[S.me];const val=cur?cur.score:(S.rateDraft??50);
+  return `<div class="card">
+    <h2>${cur?"הציון שנתת":"מחכה לך ציון"}</h2>
+    <p class="muted small">${esc(PNAME[r.asker])} קיבל/ה היום שאלה עליך:</p>
+    <h3>${esc(r.title)}</h3>
+    <div class="banner" style="font-size:18px">${text?esc(text):"(לא נכתבה תשובה)"}</div>
+    ${text?`<label for="rate" class="small muted">כמה התשובה קולעת? 0 עד 100</label>
+    <div class="row"><input type="range" id="rate" min="0" max="100" step="10" value="${val}" style="flex:1"><span class="secs" id="rate-val">${val}</span></div>
+    <div class="row"><button class="btn" id="rate-save">${cur?"עדכון הציון":"שמירת הציון"}</button><span class="small muted" id="rate-msg"></span></div>`:""}
+  </div>`;
+}
+function resultsView(){
+  const R=computeDay(), mine=myPlay();
+  const missing=PLAYERS.filter(p=>!S.plays.some(x=>x.player===p.id)).map(p=>p.name);
+  const order=allRounds(S.today);
+  const totals=Object.entries(R.totals).sort((a,b)=>b[1]-a[1]);
+  return `${S.practiceDone?`<div class="banner">זה היה משחק אימון ולא נשמר. אלה התוצאות הרשמיות של היום.</div>`:""}
+  <div class="card">
+    <h2>תוצאות היום</h2>
+    ${S.judging?`<p class="muted">השופט בודק את התשובות…</p>`:""}
+    ${S.judgeError?`<div class="banner">${esc(S.judgeError)}</div>`:""}
+    ${!SHOW_SCORES?`<p class="small muted">ה-AI בודק כל תשובה. <b>תשובה ייחודית</b> היא נכונה ואף אחד אחר לא כתב אותה. תשובה שה-AI לא קיבל מסומנת <b>נפסלה</b>, עם הסיבה. אם היא בעצם נכונה, מי שכתב/ה אותה לוחץ/ת על <b>ערעור</b> והיא מתקבלת.</p>`:""}
+    ${!SHOW_SCORES?(missing.length?`<p class="small muted">עוד לא שיחקו: ${esc(missing.join(", "))}. התשובות שלהם יופיעו כאן כשיסיימו.</p>`:`<p class="small muted">כל הצוות שיחק היום.</p>`):missing.length?`<p class="small muted">ניקוד זמני. עוד לא שיחקו: ${esc(missing.join(", "))}. הניקוד יתעדכן כשהם יסיימו.</p>`:`<p class="small muted">כל הצוות שיחק. זה הניקוד הסופי של היום.</p>`}
+    ${SHOW_SCORES?`<table><tbody>${totals.map(([id,s],i)=>`<tr class="${i===0?"lead":""}"><td>${i===0?"👑 ":""}${esc(PNAME[id]||id)}</td><td class="num">${s}</td></tr>`).join("")}</tbody></table>`:""}
+  </div>
+  <div class="card">
+    ${R.team.length?`<div class="res-round"><div class="round-no">שאלות הצוות</div>
+      ${R.team.map(t=>`<div class="grp ${t.round.asker===S.me?"me":""}"><div class="ans"><div class="why">${esc(PNAME[t.round.asker])} על ${esc(PNAME[t.round.subject])}: ${esc(t.round.title)}</div>${t.text?esc(t.text):"(בלי תשובה)"}</div><div class="pts"><span class="tag ${t.rating!=null?"uniq":""}">${t.rating!=null?`ציון ${t.rating}`:`מחכה לציון של ${esc(PNAME[t.round.subject])}`}</span></div></div>`).join("")}</div>`:""}
+    ${order.map((r,i)=>{if(r.type==="team")return "";const x=R.rounds[r.cid];if(!x||(!x.groups.length&&!x.bad.length))return "";
+      return `<div class="res-round"><div class="round-no">${r.type==="team"?"שאלת הצוות":"קטגוריה"}</div><h3>${esc(r.title)}${r.cond?` <span class="cond">· ${esc(r.cond)}</span>`:""}</h3>
+      ${x.groups.map(G=>`<div class="grp ${G.who.includes(S.me)?"me":""}"><div class="ans">${esc(G.label)} <span class="who">${esc(G.who.map(w=>PNAME[w]).join(", "))}</span></div><div class="pts">${SHOW_SCORES?G.pts:`<span class="tag ${G.who.length===1?"uniq":""}">${G.who.length===1?"✓ תשובה ייחודית":`✓ ${G.who.length} ענו את זה`}</span>`}</div></div>`).join("")}
+      ${x.bad.map(b=>`<div class="grp bad ${b.who===S.me?"me":""}"><div class="ans"><s>${esc(b.text)}</s> <span class="who">${esc(PNAME[b.who])}</span>${b.reason?`<div class="why">${esc(b.reason)}</div>`:""}${!b.pending&&!b.empty&&b.who===S.me?`<button class="linkbtn" data-appeal="${esc(b.cid)}" data-t="${esc(b.t)}">ערעור: התשובה נכונה</button>`:""}</div><div class="pts">${SHOW_SCORES?0:`<span class="tag ${b.pending?"":"no"}">${b.pending?"ממתינה לשופט":b.empty?"לא נענתה":"✗ נפסלה"}</span>`}</div></div>`).join("")}
+      </div>`}).join("")}
+  </div>
+  <div class="row"><button class="btn ghost" id="home">${SHOW_SCORES?"חזרה לטבלה":"חזרה"}</button></div>`;
+}
+function bindCommon(){
+  $("#switch")&&($("#switch").onclick=()=>{S.me=null;ls.set("boydem.me","");render()});
+  $("#start")&&($("#start").onclick=startGame);
+  $("#show-res")&&($("#show-res").onclick=()=>{S.practiceDone=false;S.view="results";render();maybeJudge();scrollTo(0,0)});
+  $("#home")&&($("#home").onclick=()=>{S.view="home";render();scrollTo(0,0)});
+  const rg=$("#rate");if(rg){rg.oninput=()=>{S.rateDraft=+rg.value;$("#rate-val").textContent=rg.value}}
+  $("#rate-save")&&($("#rate-save").onclick=async()=>{const r=teamAbout(S.today,S.me);if(!S.db||!r)return;const b=$("#rate-save");b.disabled=true;
+    try{await api.save({kind:"rating",date:S.today,subject:S.me,asker:r.asker,cid:r.cid,score:+$("#rate").value});S.rateDraft=null;await poll(true)}
+    catch(e){$("#rate-msg").textContent="הציון לא נשמר, נסו שוב";b.disabled=false}});
+  document.querySelectorAll("[data-appeal]").forEach(b=>b.onclick=async()=>{
+    if(!S.db)return;b.disabled=true;b.textContent="מאשר…";
+    try{await api.save({kind:"appeal",date:S.today,cid:b.dataset.appeal,t:b.dataset.t,by:S.me});await poll(true)}catch(e){b.textContent="הערעור לא נשמר, נסו שוב";b.disabled=false}});
+  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;render()});
+}
+
+// ---- game ----
+let tick=null;
+function startGame(){
+  if(dateKey()!==S.today){S.today=dateKey();S.plays=[];S.judge=null;S.appeals={};S.ratings={};lastState="";poll(true)}
+  S.practice=!!myPlay();
+  S.game={rounds:roundsFor(S.today,S.me),i:0,answers:[]};S.view="game";showRound();
+}
+function showRound(){
+  const g=S.game,r=g.rounds[g.i];
+  $("#view").innerHTML=`<div class="card">
+    ${S.practice?`<div class="banner">משחק אימון. התוצאה לא תישמר.</div>`:""}
+    <div class="row" style="justify-content:space-between"><span class="round-no">סבב ${g.i+1} מתוך ${g.rounds.length}${r.type==="team"?" · שאלת הצוות":""}</span><span class="secs" id="secs">${ROUND_SECS}</span></div>
+    <div class="timer"><i id="bar"></i></div>
+    <h2 class="cat">${esc(r.title)}</h2>
+    ${r.cond?`<div class="cond">התנאי: ${esc(r.cond)}</div>`:""}
+    <form id="f" autocomplete="off"><input type="text" id="ans" maxlength="80" placeholder="התשובה שלך" aria-label="התשובה שלך"></form>
+    <div class="row"><button class="btn" id="next">${g.i===g.rounds.length-1?"סיום":"הבא"}</button></div>
+  </div>`;
+  const inp=$("#ans");inp.focus();
+  const t0=performance.now();
+  const submit=()=>{clearInterval(tick);g.answers.push({cid:r.cid,text:inp.value.trim().slice(0,80)});g.i++;g.i<g.rounds.length?showRound():finishGame()};
+  $("#f").onsubmit=e=>{e.preventDefault();submit()};$("#next").onclick=submit;
+  clearInterval(tick);tick=setInterval(()=>{const left=Math.max(0,ROUND_SECS-(performance.now()-t0)/1000);
+    $("#secs").textContent=Math.ceil(left);$("#bar").style.transform=`scaleX(${left/ROUND_SECS})`;if(left<=0)submit()},100);
+}
+async function finishGame(){
+  const g=S.game;S.game=null;
+  $("#view").innerHTML=`<div class="card"><p>שומר…</p></div>`;
+  if(!S.practice&&S.db){
+    try{const r=await api.save({kind:"play",date:S.today,player:S.me,answers:g.answers});
+      if(!r.saved)S.practice=true;
+      await poll(true);
+    }catch(e){$("#view").innerHTML=`<div class="card"><p>לא הצלחנו לשמור את התוצאה. בדקו את החיבור ונסו שוב.</p><button class="btn ghost" id="home">חזרה</button></div>`;bindCommon();return}
+  }
+  if(!S.db){ // offline play: show own answers only
+    $("#view").innerHTML=`<div class="card"><h2>סיימת</h2>${g.answers.map((a,i)=>`<div class="grp"><div class="ans">${esc(a.text||"(בלי תשובה)")}</div></div>`).join("")}<p class="muted small">בלי שמירה משותפת אין ניקוד.</p><button class="btn ghost" id="home">חזרה</button></div>`;bindCommon();return}
+  S.practiceDone=S.practice;S.view="results";render();scrollTo(0,0);maybeJudge();
+}
+
+render();
+initDb();
+setInterval(()=>{const k=dateKey();if(k!==S.today&&S.view!=="game"){S.today=k;S.plays=[];S.judge=null;S.appeals={};S.ratings={};lastState="";poll(true)}},60000);
+</script>
+</body>
+</html>
