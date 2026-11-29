@@ -79,6 +79,7 @@ tr.lead td{color:var(--pink)}
 .tabs button[aria-pressed=true]{background:var(--pink);color:var(--pink-ink);border-color:var(--pink)}
 .crown{font-family:var(--display);font-size:20px}
 .rules-btn{flex:none;background:var(--pink-soft);color:var(--ink);padding:8px 16px;font-size:15px}
+.hdr-btns{display:flex;flex-direction:column;gap:6px;flex:none}
 .rules-btn[aria-pressed=true]{background:var(--pink);color:var(--pink-ink)}
 .rules ol,.rules ul{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:6px}
 .rules h3{color:var(--pink);margin-top:4px}
@@ -95,7 +96,7 @@ input[type=range]{accent-color:var(--pink)}
   <header class="top">
     <img src="logo.jpg" alt="לוגו הצוות">
     <div style="flex:1;min-width:0"><h1>הבויידעם של הצוות</h1><div class="sub" id="today-label">המשחק היומי</div></div>
-    <button class="rules-btn" id="rules-btn" aria-pressed="false">החוקים</button>
+    <div class="hdr-btns"><button class="rules-btn" id="table-btn" aria-pressed="false">טבלה</button><button class="rules-btn" id="rules-btn" aria-pressed="false">החוקים</button></div>
   </header>
   <div id="view"><div class="card"><p class="muted">טוען…</p></div></div>
 </div>
@@ -354,12 +355,37 @@ const crownTitle=p=>p.f?"מלכת השבוע":"מלך השבוע";
 function render(){
   $("#today-label").textContent=hebDate(S.today);
   const v=$("#view");
-  if(!S.me&&S.view!=="rules"){v.innerHTML=pickView();bindPick();return}
-  $("#rules-btn").setAttribute("aria-pressed",S.view==="rules");
+  $("#rules-btn").setAttribute("aria-pressed",S.view==="rules");$("#table-btn").setAttribute("aria-pressed",S.view==="table");
+  if(!S.me&&S.view!=="rules"&&S.view!=="table"){v.innerHTML=pickView();bindPick();return}
   if(S.view==="game"){return} // game renders itself
   if(S.view==="rules"){v.innerHTML=rulesView();bindCommon();return}
+  if(S.view==="table"){v.innerHTML=tableView();bindCommon();return}
   if(S.view==="results"){v.innerHTML=resultsView();bindCommon();return}
   v.innerHTML=homeView();bindCommon();
+}
+function tableView(){
+  const wk=board("week"),lw=board("lastweek"),mo=board("month"), rows=(S.tab==="month"?mo:wk);
+  const leader=wk[0]&&wk[0].score>0?wk[0]:null, lastKing=lw[0]&&lw[0].score>0?lw[0]:null;
+  const plan=dayPlan(S.today), R=computeDay(), today=Object.entries(R.totals).sort((a,b)=>b[1]-a[1]);
+  const winner=(today.find(([id])=>id!==plan.star)||[])[0];
+  return `${storageNote()}<div class="card">
+    <div class="row" style="justify-content:space-between"><h2>טבלה</h2>
+      <div class="tabs"><button data-tab="week" aria-pressed="${S.tab!=="month"}">השבוע</button><button data-tab="month" aria-pressed="${S.tab==="month"}">החודש</button></div></div>
+    ${S.tab!=="month"&&leader?`<div class="crown">👑 ${esc(crownTitle(leader))} כרגע: ${esc(leader.name)}</div>`:""}
+    ${S.tab!=="month"&&lastKing?`<div class="small muted">בשבוע שעבר: ${esc(lastKing.name)} עם ${lastKing.score} נקודות</div>`:""}
+    <table><thead><tr><th>שחקן</th><th>ימים</th><th style="text-align:left">נקודות</th></tr></thead><tbody>
+    ${rows.map((p,i)=>`<tr class="${i===0&&p.score>0?"lead":""}"><td>${esc(p.name)}</td><td>${p.days}</td><td class="num">${p.score}</td></tr>`).join("")}
+    </tbody></table>
+    <div class="small muted">השבוע מתחיל ביום ראשון. נספרת רק התוצאה הראשונה של כל יום.</div>
+  </div>
+  ${isGameDay(S.today)?`<div class="card"><h2>היום</h2>
+    ${today.length?`<table><tbody>${today.map(([id,sc])=>`<tr class="${id===winner?"lead":""}"><td>${id===winner?"👑 ":id===plan.star?"⭐ ":""}${esc(PNAME[id]||id)}</td><td class="num">${sc}</td></tr>`).join("")}</tbody></table>
+    <div class="small muted">ניקוד זמני עד שכולם ישחקו, השופט יסיים והכוכב/ת ייתן/תיתן ציונים. ⭐ הכוכב/ת לא יכול/ה לזכות היום.</div>`:`<p class="muted">עוד אף אחד לא שיחק היום.</p>`}
+  </div>`:""}
+  <div class="card"><h3>איך סופרים</h3>
+    <div class="ladder"><span>לבד: 100</span><span>שניים: 60</span><span>שלושה: 40</span><span>ארבעה: 20</span><span>כולם: 10</span><span>שגוי: 0</span></div>
+    <div class="small muted">ועוד הציון (0 עד 100) שהכוכב/ת נותן/ת לתשובה שלך עליו/ה.</div></div>
+  <div class="row"><button class="btn ghost" id="home">חזרה</button></div>`;
 }
 function rulesView(){
   const plan=dayPlan(S.today), star=PLAYERS.find(p=>p.id===plan.star);
@@ -403,9 +429,6 @@ function storageNote(){
 function homeView(){
   const me=PLAYERS.find(p=>p.id===S.me), played=myPlay(), plan=dayPlan(S.today), star=PLAYERS.find(p=>p.id===plan.star);
   const who=PLAYERS.map(p=>`<span class="chip ${S.plays.some(x=>x.player===p.id)?"done":""}">${esc(p.name)}${S.plays.some(x=>x.player===p.id)?" ✓":""}</span>`).join("");
-  const wk=board("week"),lw=board("lastweek"),mo=board("month");
-  const rows=(S.tab==="week"?wk:mo);
-  const leader=wk[0]&&wk[0].score>0?wk[0]:null, lastKing=lw[0]&&lw[0].score>0?lw[0]:null;
   return `${storageNote()}${rateCard()}
   <div class="card">
     <div class="row" style="justify-content:space-between"><h2>שלום ${esc(me.name)}</h2><button class="linkbtn" id="switch">לא ${esc(me.name)}? החלפת שחקן</button></div>
@@ -420,16 +443,7 @@ function homeView(){
     </div>
     <div class="small muted">מי כבר שיחק היום:</div><div class="chips">${who}</div>`:""}
   </div>
-  ${SHOW_SCORES?`<div class="card">
-    <div class="row" style="justify-content:space-between"><h2>טבלה</h2>
-      <div class="tabs"><button data-tab="week" aria-pressed="${S.tab==="week"}">השבוע</button><button data-tab="month" aria-pressed="${S.tab==="month"}">החודש</button></div></div>
-    ${S.tab==="week"&&leader?`<div class="crown">👑 ${esc(crownTitle(leader))} כרגע: ${esc(leader.name)}</div>`:""}
-    ${S.tab==="week"&&lastKing?`<div class="small muted">בשבוע שעבר: ${esc(lastKing.name)} עם ${lastKing.score} נקודות</div>`:""}
-    <table><thead><tr><th>שחקן</th><th>ימים</th><th style="text-align:left">נקודות</th></tr></thead><tbody>
-    ${rows.map((p,i)=>`<tr class="${i===0&&p.score>0?"lead":""}"><td>${esc(p.name)}</td><td>${p.days}</td><td class="num">${p.score}</td></tr>`).join("")}
-    </tbody></table>
-    <div class="small muted">השבוע מתחיל ביום ראשון. נספרת רק התוצאה הראשונה של כל יום.</div>
-  </div>`:""}`;
+  `;
 }
 function rateCard(){
   const plan=dayPlan(S.today);if(!isGameDay(S.today)||plan.star!==S.me)return "";
@@ -541,6 +555,7 @@ async function finishGame(){
 }
 
 $("#rules-btn").onclick=()=>{if(S.view==="game")return;S.view=S.view==="rules"?"home":"rules";render();scrollTo(0,0)};
+$("#table-btn").onclick=()=>{if(S.view==="game")return;S.view=S.view==="table"?"home":"table";render();scrollTo(0,0)};
 render();
 initDb();
 setInterval(()=>{const k=dateKey();if(k!==S.today&&S.view!=="game"){S.today=k;S.plays=[];S.judge=null;S.appeals={};S.ratings={};lastState="";poll(true)}},60000);
