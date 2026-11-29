@@ -155,33 +155,33 @@ const POP = [
 const POP_V1=POP.length;
 POP.push(
 ["משרד פרסום ישראלי"],["משרד פרסום ישראלי","יש בשם שם של אדם"],["משרד פרסום בינלאומי"],["משרד פרסום ישראלי שכבר לא קיים"],
-["סלב ישראלי"],["סלב ישראלי","השם הפרטי מתחיל באות מ'"],["סלב ישראלי","השתתף/ה בריאליטי"],["סלב ישראלי שהתפרסם ברשתות"],
+["סלב ישראלי"],["סלב ישראלי","השם הפרטי מתחיל באות מ'"],["סלב ישראלי","השתתפה בריאליטי"],["סלב ישראלי שהתפרסם ברשתות"],
 ["זוג סלבס ישראלי"],["סלב ישראלי שעבר לחו\"ל"],["פרזנטור או פרזנטורית של פרסומת ישראלית"],["סלוגן של פרסומת ישראלית"],
 ["ג'ינגל של פרסומת ישראלית"],["פרסומת ישראלית שכולם זוכרים"],["סלב ישראלי שהיה בפרסומת מביכה"]
 );
 
 // שאלות משרד: ה-AI לא מכיר את המשרד, אז הן לא נפסלות. רק מאחדים תשובות זהות ומחשבים נדירות.
 const OFFICE = [
-"העובד/ת הכי מיותר/ת במשרד","שם של תקציבאי/ת במשרד","מי עבד/ה על הקמפיין הכי מביך של השנה","מי הכי מאחר/ת לישיבות",
-"מי ישרוד/תשרוד הכי מעט זמן בהישרדות","מי מבקש/ת הכי הרבה שינויים ברגע האחרון","שם של קופירייטר/ית במשרד","שם של ארט/ית במשרד",
-"מי שולח/ת הכי הרבה הודעות אחרי שבע בערב","מי לוקח/ת אוכל של אחרים מהמקרר","מי יוחלף/תוחלף ראשון/ה ב-AI","מי נעלם/ת בדיוק בדדליין",
-"מי הכי מתלונן/ת במשרד","מי עובד/ת הכי מעט ומקבל/ת הכי הרבה קרדיט","מי ינהל/תנהל את המשרד בעוד עשר שנים","מי שם/ה הכי הרבה אימוג'ים בוואטסאפ",
-"המשפט הכי שחוק בישיבות קריאייטיב","הרעיון הכי גרוע ששמעת בישיבה","מי מגיע/ה ראשון/ה למשרד","מי הכי מאוהב/ת ב-ChatGPT",
-"מי יזכה/תזכה בפרס על קמפיין השנה","מקום לאכול ליד המשרד","תירוץ קלאסי לאיחור בפרויקט","קמפיין של המשרד שהיית מוחק/ת מהתיק",
-"קמפיין של המשרד שהכי גאים בו","מי הכי מבריז/ה מאירועי חברה","מי הכי מתחנף/ת להנהלה","מי עושה הכי הרבה הפסקות קפה",
-"מי הכי בטוח/ה שהרעיון שלו/ה גאוני","מה הריב הכי שווה במשרד","מי היה/תה מחזיק/ה הכי מעט בתור לקוח/ה של המשרד"
+"העובדת הכי מיותרת במשרד","שם של תקציבאית במשרד","מי עבדה על הקמפיין הכי מביך של השנה","מי הכי מאחרת לישיבות",
+"מי תשרוד הכי מעט זמן בהישרדות","מי מבקשת הכי הרבה שינויים ברגע האחרון","שם של קופירייטרית במשרד","שם של ארטית במשרד",
+"מי שולחת הכי הרבה הודעות אחרי שבע בערב","מי לוקחת אוכל של אחרים מהמקרר","מי תוחלף ראשונה ב-AI","מי נעלמת בדיוק בדדליין",
+"מי הכי מתלוננת במשרד","מי עובדת הכי מעט ומקבלת הכי הרבה קרדיט","מי תנהל את המשרד בעוד עשר שנים","מי שמה הכי הרבה אימוג'ים בוואטסאפ",
+"המשפט הכי שחוק בישיבות קריאייטיב","הרעיון הכי גרוע ששמעת בישיבה","מי מגיעה ראשונה למשרד","מי הכי מאוהבת ב-ChatGPT",
+"מי תזכה בפרס על קמפיין השנה","מקום לאכול ליד המשרד","תירוץ קלאסי לאיחור בפרויקט","קמפיין של המשרד שהיית מוחקת מהתיק",
+"קמפיין של המשרד שהכי גאים בו","מי הכי מבריזה מאירועי חברה","מי הכי מתחנפת להנהלה","מי עושה הכי הרבה הפסקות קפה",
+"מי הכי בטוחה שהרעיון שלה גאוני","מה הריב הכי שווה במשרד","מי הייתה מחזיקה הכי מעט בתור לקוחה של המשרד"
 ];
 
-// שאלה יומית על חבר/ת צוות — {n} יוחלף בשם. השאלה לא מוצגת למי שהיא עליו/ה.
+// שאלה יומית על חברת צוות — {n} יוחלף בשם. השאלה לא מוצגת למי שהיא עליה.
 const TEAM = [
 "שיר שמזכיר לך את {n}","מילה אחת שמתארת את {n}","המנה הכי '{n}' בוולט","דמות מסדרה ישראלית שהכי דומה ל{n}",
 "שחקן או שחקנית שיגלמו את {n} בסרט","עיר בעולם שהכי מתאימה ל{n}","האימוג'י שהכי מתאר את {n}","מקצוע אחר שהיה מתאים ל{n}",
 "משפט מסרט או סדרה שמתאים ל{n}","יעד לחופשה שהכי מתאים ל{n}","להקה ישראלית שהכי מתאימה ל{n}","חיה שהכי מתארת את {n}",
-"תוכנית ריאליטי ש{n} הכי מתאים/ה לה","תחביב סודי שאולי יש ל{n}","שיר הכניסה של {n} לחדר ישיבות","משפט ש{n} אומר/ת הרבה",
+"תוכנית ריאליטי ש{n} הכי מתאימה לה","תחביב סודי שאולי יש ל{n}","שיר הכניסה של {n} לחדר ישיבות","משפט ש{n} אומרת הרבה",
 "סלב ישראלי שהכי דומה ל{n}","סופר-כוח שמתאים ל{n}","משקה שהכי מתאים ל{n}","מקום בתל אביב שהכי מתאים ל{n}",
-"דמות תנ״כית שהכי מתאימה ל{n}","מה {n} לוקח/ת לאי בודד","ז'אנר מוזיקלי שהכי מתאים ל{n}","הדבר הראשון ש{n} עושה בבוקר במשרד",
-"פריט במשרד שהכי מזכיר את {n}","מאכל שמזכיר לך את {n}","שם לאוטוביוגרפיה של {n}","תכונה ש{n} מביא/ה לצוות",
-"דמות מצוירת שהכי דומה ל{n}","מה {n} היה/תה בחיים קודמים"
+"דמות תנ״כית שהכי מתאימה ל{n}","מה {n} לוקחת לאי בודד","ז'אנר מוזיקלי שהכי מתאים ל{n}","הדבר הראשון ש{n} עושה בבוקר במשרד",
+"פריט במשרד שהכי מזכיר את {n}","מאכל שמזכיר לך את {n}","שם לאוטוביוגרפיה של {n}","תכונה ש{n} מביאה לצוות",
+"דמות מצוירת שהכי דומה ל{n}","מה {n} הייתה בחיים קודמים"
 ];
 
 const PLAYERS=[{id:"adi",name:"עדי",f:1},{id:"dana",name:"דנה",f:1},{id:"malka",name:"מלכה",f:1},{id:"yaara",name:"יערה",f:1},{id:"nir",name:"ניר",f:0}];
@@ -218,7 +218,7 @@ const V2=dayNum("2026-11-30");
 const TORDER=(()=>{const r=rng(777);const a=TEAM.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a})();
 const EPOCH=dayNum("2026-11-29");
 // שבוע משחק: ראשון עד חמישי. כל יום מישהו אחר הוא "כוכב היום", כל אחד פעם בשבוע.
-// כולם עונים על שאלה אחת עליו/ה, והכוכב/ת נותן/ת ציון לכל תשובה. הכוכב/ת משחק/ת רק בסבבי הפופ ולא יכול/ה לזכות באותו יום.
+// כולם עונים על שאלה אחת עליה, והכוכבת נותנת ציון לכל תשובה. הכוכבת משחקת רק בסבבי הפופ ולא יכולה לזכות באותו יום.
 const GAME_DAYS=5;
 function dow(k){return new Date(dayNum(k)*864e5).getUTCDay()}
 function isGameDay(k){return dow(k)<GAME_DAYS}
@@ -234,8 +234,8 @@ function dayPlan(k){
 }
 function roundsFor(k,pid){const p=dayPlan(k);return p.team[pid]?[...p.shared,p.team[pid]]:[...p.shared]}
 function allRounds(k){const p=dayPlan(k);return [...p.shared,...Object.values(p.team)]}
-function gender(txt,f){return txt.replace(/(\S+)\/(תה|ה|ת)(?=\s|$)/g,(m,w,suf)=>f?(w==="היה"?"הייתה":w.replace(/[םןץףך]$/,c=>({"ם":"מ","ן":"נ","ץ":"צ","ף":"פ","ך":"כ"})[c])+suf):w)}
-const gw=(p,m,f)=>p&&p.f?f:m;
+function gender(txt,f){f=1;return txt.replace(/(\S+)\/(תה|ה|ת)(?=\s|$)/g,(m,w,suf)=>f?(w==="היה"?"הייתה":w.replace(/[םןץףך]$/,c=>({"ם":"מ","ן":"נ","ץ":"צ","ף":"פ","ך":"כ"})[c])+suf):w)}
+const gw=(p,m,f)=>f; // כל הטקסטים בלשון נקבה (בקשת ניר)
 
 // ---- state ----
 const S={me:ls.get("boydem.me"),today:dateKey(),db:null,plays:[],scores:{},judge:null,appeals:{},ratings:{},rateDrafts:{},tab:"week",view:"home",game:null,practice:false,judging:false,dbState:"loading"};
@@ -298,7 +298,7 @@ async function maybeJudge(){
   }catch(e){
     S.failedSig=sig;
     if(!S.judge||S.judge.sig!==sig) await writeJudge(sig,fallbackVerdicts(),"fallback");
-    S.judgeError=e&&e.code==="rate_limited"?"השופט עמוס כרגע, ננסה שוב בכניסה הבאה.":"השופט לא זמין כרגע. בינתיים כל תשובה שאינה ריקה נחשבת נכונה, והשוואה היא לפי כתיב זהה.";
+    S.judgeError=e&&e.code==="rate_limited"?"השופטת עמוסה כרגע, ננסה שוב בכניסה הבאה.":"השופטת לא זמינה כרגע. בינתיים כל תשובה שאינה ריקה נחשבת נכונה, והשוואה היא לפי כתיב זהה.";
   }finally{judgeRunning=false;S.judging=false;render()}
 }
 function fallbackVerdicts(){const v={};for(const p of S.plays)for(const a of p.answers){const t=norm(a.text);if(!t||!/^[po]/.test(a.cid))continue;(v[a.cid]=v[a.cid]||{})[t]={ok:true,g:t}}return v}
@@ -349,7 +349,7 @@ function board(kind){
   for(const k in S.scores){if(!inRange(k))continue;const s=S.scores[k].totals||{};for(const id in s){if(id in tot){tot[id]+=s[id];days[id]++}}}
   return PLAYERS.map(p=>({...p,score:tot[p.id],days:days[p.id]})).sort((a,b)=>b.score-a.score);
 }
-const crownTitle=p=>p.f?"מלכת השבוע":"מלך השבוע";
+const crownTitle=p=>"מלכת השבוע";
 
 // ---- views ----
 function render(){
@@ -373,50 +373,50 @@ function tableView(){
       <div class="tabs"><button data-tab="week" aria-pressed="${S.tab!=="month"}">השבוע</button><button data-tab="month" aria-pressed="${S.tab==="month"}">החודש</button></div></div>
     ${S.tab!=="month"&&leader?`<div class="crown">👑 ${esc(crownTitle(leader))} כרגע: ${esc(leader.name)}</div>`:""}
     ${S.tab!=="month"&&lastKing?`<div class="small muted">בשבוע שעבר: ${esc(lastKing.name)} עם ${lastKing.score} נקודות</div>`:""}
-    <table><thead><tr><th>שחקן</th><th>ימים</th><th style="text-align:left">נקודות</th></tr></thead><tbody>
+    <table><thead><tr><th>שחקנית</th><th>ימים</th><th style="text-align:left">נקודות</th></tr></thead><tbody>
     ${rows.map((p,i)=>`<tr class="${i===0&&p.score>0?"lead":""}"><td>${esc(p.name)}</td><td>${p.days}</td><td class="num">${p.score}</td></tr>`).join("")}
     </tbody></table>
     <div class="small muted">השבוע מתחיל ביום ראשון. נספרת רק התוצאה הראשונה של כל יום.</div>
   </div>
   ${isGameDay(S.today)?`<div class="card"><h2>היום</h2>
     ${today.length?`<table><tbody>${today.map(([id,sc])=>`<tr class="${id===winner?"lead":""}"><td>${id===winner?"👑 ":id===plan.star?"⭐ ":""}${esc(PNAME[id]||id)}</td><td class="num">${sc}</td></tr>`).join("")}</tbody></table>
-    <div class="small muted">ניקוד זמני עד שכולם ישחקו, השופט יסיים והכוכב/ת ייתן/תיתן ציונים. ⭐ הכוכב/ת לא יכול/ה לזכות היום.</div>`:`<p class="muted">עוד אף אחד לא שיחק היום.</p>`}
+    <div class="small muted">ניקוד זמני עד שכולן ישחקו, השופטת תסיים והכוכבת תיתן ציונים. ⭐ הכוכבת לא יכולה לזכות היום.</div>`:`<p class="muted">עוד אף אחת לא שיחקה היום.</p>`}
   </div>`:""}
   <div class="card"><h3>איך סופרים</h3>
-    <div class="ladder"><span>לבד: 100</span><span>שניים: 60</span><span>שלושה: 40</span><span>ארבעה: 20</span><span>כולם: 10</span><span>שגוי: 0</span></div>
-    <div class="small muted">ועוד הציון (0 עד 100) שהכוכב/ת נותן/ת לתשובה שלך עליו/ה.</div></div>
+    <div class="ladder"><span>לבד: 100</span><span>שתיים: 60</span><span>שלוש: 40</span><span>ארבע: 20</span><span>כולן: 10</span><span>שגוי: 0</span></div>
+    <div class="small muted">ועוד הציון (0 עד 100) שהכוכבת נותנת לתשובה שלך עליה.</div></div>
   <div class="row"><button class="btn ghost" id="home">חזרה</button></div>`;
 }
 function rulesView(){
   const plan=dayPlan(S.today), star=PLAYERS.find(p=>p.id===plan.star);
   return `<div class="card rules">
     <h2>החוקים</h2>
-    <p>משחק קטן, אגו גדול. המטרה: לכתוב תשובה נכונה שאף אחד אחר בצוות לא חשב/ה עליה.</p>
+    <p>משחק קטן, אגו גדול. המטרה: לכתוב תשובה נכונה שאף אחת אחרת בצוות לא חשבה עליה.</p>
     <h3>מתי משחקים</h3>
     <ul><li>מראשון עד חמישי. בשישי ושבת נחים (ומתכננים נקמה).</li>
     <li>משחקים מתי שרוצים במהלך היום, אבל רק המשחק הראשון נספר. אחריו אפשר לשחק שוב לאימון, בלי השפעה על כלום.</li></ul>
     <h3>מה יש בכל יום</h3>
-    <ul><li>7 סבבים, 30 שניות לכל סבב. נגמר הזמן? עוברים הלאה עם מה שהספקתם לכתוב.</li>
-    <li>5 קטגוריות פופ ישראלי, כמו "שיר של משינה" או "סלב ישראלי". כולם מקבלים את אותן קטגוריות.</li>
-    <li>שאלת משרד אחת, למשל "העובד/ת הכי מיותר/ת במשרד". פה אין תשובה לא נכונה, יש רק תשובה שכולם חשבו עליה.</li>
-    <li>שאלה אחת על כוכב/ת היום.</li></ul>
-    <h3>כוכב/ת היום ⭐</h3>
-    <ul><li>כל יום מישהו אחר הוא הכוכב/ת, וכל אחד מקבל את הכבוד פעם בשבוע.${isGameDay(S.today)?` היום זה <b>${esc(star.name)}</b>.`:""}</li>
-    <li>כל השאר עונים על אותה שאלה עליו/ה, למשל "חיה שהכי מתארת את…".</li>
-    <li>הכוכב/ת משחק/ת רק את 6 הסבבים הכלליים, ואז נותן/ת ציון 0 עד 100 לכל תשובה עליו/ה. כן, זה הרגע לסגור חשבונות.</li>
-    <li>הכוכב/ת צובר/ת נקודות לטבלה השבועית, אבל לא יכול/ה לזכות באותו יום.</li></ul>
-    <h3>השופט והנדירות</h3>
-    <ul><li>שופט AI בודק את תשובות הפופ. הוא מקל: שגיאות כתיב, שמות חלקיים וכינויים עוברים, וספק תמיד לטובת השחקן.</li>
-    <li>הוא גם מאחד תשובות שמתכוונות לאותו דבר. "אריק" ו"אריק איינשטיין" נחשבות לאותה תשובה.</li>
-    <li>${SHOW_SCORES?"ניקוד לפי נדירות: תשובה שרק את/ה כתבת שווה 100, שניים 60, שלושה 40, ארבעה 20, כולם 10, ותשובה שגויה 0.":"ככל שפחות אנשים כתבו את התשובה שלך, ככה היא שווה יותר. תשובה ייחודית היא המטרה."}</li>
-    <li>השופט פסל לך תשובה נכונה? במסך התוצאות יש כפתור <b>ערעור</b>, ורק מי שכתב/ה את התשובה רואה אותו. ערעור מקבל את התשובה, אז תשתמשו בו ביושר (או לפחות בחן).</li></ul>
+    <ul><li>7 סבבים, 30 שניות לכל סבב. נגמר הזמן? עוברת הלאה עם מה שהספקת לכתוב.</li>
+    <li>5 קטגוריות פופ ישראלי, כמו "שיר של משינה" או "סלב ישראלי". כולן מקבלות את אותן קטגוריות.</li>
+    <li>שאלת משרד אחת, למשל "העובדת הכי מיותרת במשרד". פה אין תשובה לא נכונה, יש רק תשובה שכולן חשבו עליה.</li>
+    <li>שאלה אחת על כוכבת היום.</li></ul>
+    <h3>כוכבת היום ⭐</h3>
+    <ul><li>כל יום מישהי אחרת היא הכוכבת, וכל אחת מקבלת את הכבוד פעם בשבוע.${isGameDay(S.today)?` היום זו <b>${esc(star.name)}</b>.`:""}</li>
+    <li>כל השאר עונים על אותה שאלה עליה, למשל "חיה שהכי מתארת את…".</li>
+    <li>הכוכבת משחקת רק את 6 הסבבים הכלליים, ואז נותנת ציון 0 עד 100 לכל תשובה עליה. כן, זה הרגע לסגור חשבונות.</li>
+    <li>הכוכבת צוברת נקודות לטבלה השבועית, אבל לא יכולה לזכות באותו יום.</li></ul>
+    <h3>השופטת והנדירות</h3>
+    <ul><li>שופטת AI בודקת את תשובות הפופ. היא מקלה: שגיאות כתיב, שמות חלקיים וכינויים עוברים, וספק תמיד לטובת השחקנית.</li>
+    <li>היא גם מאחדת תשובות שמתכוונות לאותו דבר. "אריק" ו"אריק איינשטיין" נחשבות לאותה תשובה.</li>
+    <li>${SHOW_SCORES?"ניקוד לפי נדירות: תשובה שרק את כתבת שווה 100, שתיים 60, שלוש 40, ארבע 20, כולן 10, ותשובה שגויה 0.":"ככל שפחות אנשים כתבו את התשובה שלך, ככה היא שווה יותר. תשובה ייחודית היא המטרה."}</li>
+    <li>השופטת פסלה לך תשובה נכונה? במסך התוצאות יש כפתור <b>ערעור</b>, ורק מי שכתבה את התשובה רואה אותו. ערעור מקבל את התשובה, אז תשתמשי בו ביושר (או לפחות בחן).</li></ul>
     <h3>טבלה</h3>
-    <ul><li>השבוע מתחיל ביום ראשון. מי שמוביל/ה בסוף השבוע הוא מלך או מלכת השבוע 👑</li></ul>
+    <ul><li>השבוע מתחיל ביום ראשון. מי שמובילה בסוף השבוע היא מלכת השבוע 👑</li></ul>
     <div class="row"><button class="btn ghost" id="home">חזרה</button></div>
   </div>`;
 }
 function pickView(){
-  return `<div class="card"><h2>מי משחק/ת?</h2><p class="muted">בוחרים פעם אחת, והדפדפן יזכור.</p>
+  return `<div class="card"><h2>מי משחקת?</h2><p class="muted">בוחרים פעם אחת, והדפדפן יזכור.</p>
   <div class="players">${PLAYERS.map(p=>`<button data-pick="${p.id}">${esc(p.name)}</button>`).join("")}</div></div>`;
 }
 function bindPick(){document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{S.me=b.dataset.pick;ls.set("boydem.me",S.me);render()})}
@@ -431,17 +431,17 @@ function homeView(){
   const who=PLAYERS.map(p=>`<span class="chip ${S.plays.some(x=>x.player===p.id)?"done":""}">${esc(p.name)}${S.plays.some(x=>x.player===p.id)?" ✓":""}</span>`).join("");
   return `${storageNote()}${rateCard()}
   <div class="card">
-    <div class="row" style="justify-content:space-between"><h2>שלום ${esc(me.name)}</h2><button class="linkbtn" id="switch">לא ${esc(me.name)}? החלפת שחקן</button></div>
+    <div class="row" style="justify-content:space-between"><h2>שלום ${esc(me.name)}</h2><button class="linkbtn" id="switch">לא ${esc(me.name)}? החלפת שחקנית</button></div>
     ${!isGameDay(S.today)?`<div class="banner">היום אין משחק. המשחק רץ מראשון עד חמישי, ונחזור ביום ראשון.</div>`:
-      plan.star===S.me?`<p><b>${gw(me,"אתה כוכב היום","את כוכבת היום")} ⭐</b> כולם עונים היום על שאלה עליך, ו${gw(me,"אתה נותן","את נותנת")} ציון לכל תשובה. ${gw(me,"אתה משחק","את משחקת")} רק ב-6 הסבבים הכלליים, 30 שניות לכל סבב. הנקודות נספרות לטבלה השבועית, אבל היום אי אפשר לזכות.</p>`:
-      `<p>7 סבבים, 30 שניות לכל סבב. ${SHOW_SCORES?"כתבו תשובה נכונה שאף אחד אחר בצוות לא יחשוב עליה.":"כתבו תשובה נכונה, ועדיף כזו שאף אחד אחר בצוות לא יחשוב עליה."} ${gw(star,"כוכב","כוכבת")} היום: <b>${esc(star.name)}</b> ⭐ הסבב האחרון הוא שאלה ${gw(star,"עליו","עליה")}, ו${gw(star,"הוא נותן","היא נותנת")} ציון לתשובה.</p>`}
-    ${SHOW_SCORES?`<div class="ladder"><span>לבד: 100</span><span>שניים: 60</span><span>שלושה: 40</span><span>ארבעה: 20</span><span>כולם: 10</span><span>שגוי: 0</span></div>`:""}
+      plan.star===S.me?`<p><b>${gw(me,"אתה כוכב היום","את כוכבת היום")} ⭐</b> כולן עונות היום על שאלה עליך, ו${gw(me,"אתה נותן","את נותנת")} ציון לכל תשובה. ${gw(me,"אתה משחק","את משחקת")} רק ב-6 הסבבים הכלליים, 30 שניות לכל סבב. הנקודות נספרות לטבלה השבועית, אבל היום אי אפשר לזכות.</p>`:
+      `<p>7 סבבים, 30 שניות לכל סבב. ${SHOW_SCORES?"כתבי תשובה נכונה שאף אחת אחרת בצוות לא תחשוב עליה.":"כתבי תשובה נכונה, ועדיף כזו שאף אחת אחרת בצוות לא תחשוב עליה."} ${gw(star,"כוכב","כוכבת")} היום: <b>${esc(star.name)}</b> ⭐ הסבב האחרון הוא שאלה ${gw(star,"עליו","עליה")}, ו${gw(star,"הוא נותן","היא נותנת")} ציון לתשובה.</p>`}
+    ${SHOW_SCORES?`<div class="ladder"><span>לבד: 100</span><span>שתיים: 60</span><span>שלוש: 40</span><span>ארבע: 20</span><span>כולן: 10</span><span>שגוי: 0</span></div>`:""}
     ${played?`<div class="banner">כבר שיחקת היום, והתוצאה הראשונה שלך נשמרה. אפשר לשחק שוב לאימון, זה לא ייספר.</div>`:""}
     ${isGameDay(S.today)?`<div class="row">
       <button class="btn" id="start">${played?"משחק אימון":"מתחילים"}</button>
       ${played?`<button class="btn ghost" id="show-res">תוצאות היום</button>`:""}
     </div>
-    <div class="small muted">מי כבר שיחק היום:</div><div class="chips">${who}</div>`:""}
+    <div class="small muted">מי כבר שיחקה היום:</div><div class="chips">${who}</div>`:""}
   </div>
   `;
 }
@@ -453,11 +453,11 @@ function rateCard(){
   const me=PLAYERS.find(p=>p.id===S.me);
   return `<div class="card">
     <h2>${open?`מחכים לך ${open===1?"ציון":open+" ציונים"}`:"הציונים שנתת"}</h2>
-    <p class="muted small">כולם קיבלו היום את השאלה הזו עליך. ${gw(me,"תן","תני")} ציון 0 עד 100 לכל תשובה, לפי כמה היא קולעת.</p>
+    <p class="muted small">כולן קיבלו היום את השאלה הזו עליך. ${gw(me,"תן","תני")} ציון 0 עד 100 לכל תשובה, לפי כמה היא קולעת.</p>
     <h3>${esc(items[0].r.title)}</h3>
     ${items.map(i=>{const id=i.r.asker,cur=S.ratings[id],val=S.rateDrafts[id]??(cur?cur.score:50);
-      if(!i.played)return `<div class="grp"><div class="ans">${esc(PNAME[id])} <span class="who">עוד לא שיחק/ה</span></div></div>`;
-      if(!i.text)return `<div class="grp"><div class="ans">${esc(PNAME[id])} <span class="who">לא כתב/ה תשובה</span></div></div>`;
+      if(!i.played)return `<div class="grp"><div class="ans">${esc(PNAME[id])} <span class="who">עוד לא שיחקה</span></div></div>`;
+      if(!i.text)return `<div class="grp"><div class="ans">${esc(PNAME[id])} <span class="who">לא כתבה תשובה</span></div></div>`;
       return `<div class="rate-item">
         <div class="small muted">${esc(PNAME[id])}</div>
         <div class="banner" style="font-size:18px">${esc(i.text)}</div>
@@ -475,10 +475,10 @@ function resultsView(){
   return `${S.practiceDone?`<div class="banner">זה היה משחק אימון ולא נשמר. אלה התוצאות הרשמיות של היום.</div>`:""}
   <div class="card">
     <h2>תוצאות היום</h2>
-    ${S.judging?`<p class="muted">השופט בודק את התשובות…</p>`:""}
+    ${S.judging?`<p class="muted">השופטת בודקת את התשובות…</p>`:""}
     ${S.judgeError?`<div class="banner">${esc(S.judgeError)}</div>`:""}
-    ${!SHOW_SCORES?`<p class="small muted">ה-AI בודק כל תשובה. <b>תשובה ייחודית</b> היא נכונה ואף אחד אחר לא כתב אותה. תשובה שה-AI לא קיבל מסומנת <b>נפסלה</b>, עם הסיבה. אם היא בעצם נכונה, מי שכתב/ה אותה לוחץ/ת על <b>ערעור</b> והיא מתקבלת.</p>`:""}
-    ${!SHOW_SCORES?(missing.length?`<p class="small muted">עוד לא שיחקו: ${esc(missing.join(", "))}. התשובות שלהם יופיעו כאן כשיסיימו.</p>`:`<p class="small muted">כל הצוות שיחק היום.</p>`):missing.length?`<p class="small muted">ניקוד זמני. עוד לא שיחקו: ${esc(missing.join(", "))}. הניקוד יתעדכן כשהם יסיימו.</p>`:`<p class="small muted">כל הצוות שיחק. זה הניקוד הסופי של היום.</p>`}
+    ${!SHOW_SCORES?`<p class="small muted">ה-AI בודק כל תשובה. <b>תשובה ייחודית</b> היא נכונה ואף אחת אחרת לא כתבה אותה. תשובה שה-AI לא קיבל מסומנת <b>נפסלה</b>, עם הסיבה. אם היא בעצם נכונה, מי שכתבה אותה לוחצת על <b>ערעור</b> והיא מתקבלת.</p>`:""}
+    ${!SHOW_SCORES?(missing.length?`<p class="small muted">עוד לא שיחקו: ${esc(missing.join(", "))}. התשובות שלהן יופיעו כאן כשיסיימו.</p>`:`<p class="small muted">כולן שיחקו היום.</p>`):missing.length?`<p class="small muted">ניקוד זמני. עוד לא שיחקו: ${esc(missing.join(", "))}. הניקוד יתעדכן כשהן יסיימו.</p>`:`<p class="small muted">כולן שיחקו. זה הניקוד הסופי של היום.</p>`}
     ${SHOW_SCORES?`<table><tbody>${totals.map(([id,s],i)=>`<tr class="${id===winner?"lead":""}"><td>${id===winner?"👑 ":id===plan.star?"⭐ ":""}${esc(PNAME[id]||id)}</td><td class="num">${s}</td></tr>`).join("")}</tbody></table>`:""}
   </div>
   <div class="card">
@@ -487,7 +487,7 @@ function resultsView(){
     ${order.map((r,i)=>{if(r.type==="team")return "";const x=R.rounds[r.cid];if(!x||(!x.groups.length&&!x.bad.length))return "";
       return `<div class="res-round"><div class="round-no">${r.type==="office"?"שאלת משרד":"קטגוריה"}</div><h3>${esc(r.title)}${r.cond?` <span class="cond">· ${esc(r.cond)}</span>`:""}</h3>
       ${x.groups.map(G=>`<div class="grp ${G.who.includes(S.me)?"me":""}"><div class="ans">${esc(G.label)} <span class="who">${esc(G.who.map(w=>PNAME[w]).join(", "))}</span></div><div class="pts">${SHOW_SCORES?G.pts:`<span class="tag ${G.who.length===1?"uniq":""}">${G.who.length===1?"✓ תשובה ייחודית":`✓ ${G.who.length} ענו את זה`}</span>`}</div></div>`).join("")}
-      ${x.bad.map(b=>`<div class="grp bad ${b.who===S.me?"me":""}"><div class="ans"><s>${esc(b.text)}</s> <span class="who">${esc(PNAME[b.who])}</span>${b.reason?`<div class="why">${esc(b.reason)}</div>`:""}${!b.pending&&!b.empty&&b.who===S.me?`<button class="linkbtn" data-appeal="${esc(b.cid)}" data-t="${esc(b.t)}">ערעור: התשובה נכונה</button>`:""}</div><div class="pts">${SHOW_SCORES?0:`<span class="tag ${b.pending?"":"no"}">${b.pending?"ממתינה לשופט":b.empty?"לא נענתה":"✗ נפסלה"}</span>`}</div></div>`).join("")}
+      ${x.bad.map(b=>`<div class="grp bad ${b.who===S.me?"me":""}"><div class="ans"><s>${esc(b.text)}</s> <span class="who">${esc(PNAME[b.who])}</span>${b.reason?`<div class="why">${esc(b.reason)}</div>`:""}${!b.pending&&!b.empty&&b.who===S.me?`<button class="linkbtn" data-appeal="${esc(b.cid)}" data-t="${esc(b.t)}">ערעור: התשובה נכונה</button>`:""}</div><div class="pts">${SHOW_SCORES?0:`<span class="tag ${b.pending?"":"no"}">${b.pending?"ממתינה לשופטת":b.empty?"לא נענתה":"✗ נפסלה"}</span>`}</div></div>`).join("")}
       </div>`}).join("")}
   </div>
   <div class="row"><button class="btn ghost" id="home">${SHOW_SCORES?"חזרה לטבלה":"חזרה"}</button></div>`;
