@@ -5,9 +5,12 @@
   "scripts": {
     "dev": "node scripts/dev.js"
   },
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
+    "@supabase/supabase-js": "^2.119.2",
     "@upstash/redis": "^1.41.1"
   }
 }

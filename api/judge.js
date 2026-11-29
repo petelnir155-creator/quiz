@@ -1,7 +1,7 @@
 // AI judge: decides which answers fit the category and groups answers that mean the same thing.
 // Runs on the server so the Anthropic API key never reaches the browser.
 import Anthropic from "@anthropic-ai/sdk";
-import { db, K, DATE_RE, norm, getJudge, setJudge } from "../lib/store.js";
+import { store, DATE_RE, norm } from "../lib/store.js";
 import { send, readJson, fail } from "../lib/http.js";
 
 const MODEL = process.env.ANTHROPIC_MODEL || "claude-opus-5-5";
@@ -87,14 +87,14 @@ export default async function handler(req, res) {
     })).filter((r) => r.cid && r.answers.length);
     if (!sig || !rounds.length) throw bad("nothing_to_judge");
 
-    const cur = await getJudge(b.date);
+    const db = store();
+    const cur = await db.getJudge(b.date);
     if (cur && cur.sig === sig && cur.by === "ai") return send(res, 200, { judge: cur });
     if (!client) return send(res, 503, { error: "no_api_key" });
 
     // One judge at a time per day, so five browsers don't all pay for the same call.
-    lockKey = K.lock(b.date);
-    const got = await db().set(lockKey, sig.slice(0, 64), { nx: true, ex: 110 });
-    if (!got) { lockKey = null; return send(res, 200, { pending: true }); }
+    if (!(await db.lock(b.date, 110))) return send(res, 200, { pending: true });
+    lockKey = b.date;
 
     const out = await askClaude(buildPrompt(rounds));
     const v = {};
@@ -114,7 +114,7 @@ export default async function handler(req, res) {
       if (!v[r.cid][t]) v[r.cid][t] = { ok: true, g: t };
     }
     const doc = { sig, verdicts: v, by: "ai", at: new Date().toISOString() };
-    await setJudge(b.date, doc);
+    await db.setJudge(b.date, doc);
     send(res, 200, { judge: doc });
   } catch (e) {
     if (e instanceof Anthropic.RateLimitError) return send(res, 429, { error: "rate_limited" });
@@ -122,6 +122,6 @@ export default async function handler(req, res) {
     if (e instanceof SyntaxError) { console.error(e); return send(res, 502, { error: "judge_failed" }); }
     fail(res, e);
   } finally {
-    if (lockKey) { try { await db().del(lockKey); } catch {} }
+    if (lockKey) { try { await store().unlock(lockKey); } catch {} }
   }
 }
