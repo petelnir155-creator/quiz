@@ -262,7 +262,7 @@ async function poll(force){
     S.plays=st.plays||[];S.judge=st.judge||null;S.appeals=st.appeals||{};S.ratings=st.ratings||{};S.scores=st.scores||{};
     render();maybeJudge();saveScores();
   }catch(e){
-    if(e.code==="db_missing"){S.db=null;S.dbState="none"}else if(!S.db){S.dbState="error"}else{S.dbState="slow"}
+    if(["db_missing","tables_missing","tables_not_ready"].includes(e.code)){S.db=null;S.dbState="none"}else if(!S.db){S.dbState="error"}else{S.dbState="slow"}
     render();
   }finally{polling=false}
 }
@@ -395,7 +395,7 @@ function pickView(){
 }
 function bindPick(){document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{S.me=b.dataset.pick;ls.set("boydem.me",S.me);render()})}
 function storageNote(){
-  if(S.dbState==="none")return `<div class="banner">השמירה המשותפת עוד לא מחוברת (חסר מסד נתונים בהגדרות Vercel). אפשר לשחק, אבל התוצאה לא תישמר.</div>`;
+  if(S.dbState==="none")return `<div class="banner"><b>⚠️ המשחק עוד לא מחובר למסד נתונים, ולכן שום תוצאה לא נשמרת.</b> אפשר לשחק לאימון. (לניר: צריך לחבר את Supabase ב-Vercel.)</div>`;
   if(S.dbState==="slow")return `<div class="banner">התוצאות המשותפות עוד לא נטענו. אם זה נמשך, כדאי לרענן את הדף.</div>`;
   if(S.dbState==="error")return `<div class="banner">לא הצלחנו לקרוא את התוצאות המשותפות.</div>`;
   return "";
