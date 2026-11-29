@@ -43,6 +43,7 @@ function buildPrompt(rounds) {
   * אם התשובה סבירה ואת/ה לא בטוח/ה שהיא שגויה, תן/י ok: true. ספק תמיד לטובת השחקן. הידע שלך על תרבות ישראלית חלקי, אז אל תפסול/י רק כי לא שמעת על משהו.
   * false רק כשבטוח שהתשובה לא מתאימה: דבר אחר לגמרי, הפרה ברורה של התנאי, ריקה או ג'יבריש.
 - r: רק כש-ok הוא false, סיבה קצרה בעברית למה נפסלה (עד 8 מילים, למשל "זה שיר של משינה, לא של אתניקס"). אחרת מחרוזת ריקה.
+- סבבים עם "office": true הם שאלות על המשרד ועל הצוות, שאת/ה לא מכיר/ה. בהם תמיד ok: true (חוץ מתשובה ריקה או ג'יבריש), ולא שופטים אם התשובה נכונה. רק מאחדים תשובות שמתכוונות לאותו אדם או דבר.
 - g: שם קנוני קצר בעברית לדבר שהתשובה מתייחסת אליו. תשובות שמתכוונות לאותו דבר חייבות לקבל g זהה לגמרי (למשל "אריק" ו"אריק איינשטיין" כששניהם מתכוונים לאותו אדם).
 החזר/י JSON בצורה: {"rounds":[{"cid":"...","answers":[{"a":"<התשובה בדיוק כפי שנכתבה>","ok":true,"g":"...","r":""}]}]}
 הנתונים: ${JSON.stringify(rounds)}`;
@@ -81,6 +82,7 @@ export default async function handler(req, res) {
       cid: String(r.cid || "").slice(0, 40),
       category: String(r.category || "").slice(0, 120),
       condition: r.condition ? String(r.condition).slice(0, 120) : null,
+      office: !!r.office,
       answers: (Array.isArray(r.answers) ? r.answers : []).slice(0, 6).map((a) => String(a).slice(0, 80)),
     })).filter((r) => r.cid && r.answers.length);
     if (!sig || !rounds.length) throw bad("nothing_to_judge");
@@ -96,11 +98,13 @@ export default async function handler(req, res) {
 
     const out = await askClaude(buildPrompt(rounds));
     const v = {};
+    const officeCids = new Set(rounds.filter((r) => r.office).map((r) => r.cid));
     for (const r of (out && out.rounds) || []) {
       v[r.cid] = v[r.cid] || {};
       for (const a of r.answers || []) {
         const t = norm(a.a);
-        if (t) v[r.cid][t] = { ok: !!a.ok, g: String(a.g || a.a).slice(0, 80), r: String(a.r || "").slice(0, 120) };
+        // Office questions are never rejected: the judge doesn't know the people in the office.
+        if (t) v[r.cid][t] = { ok: officeCids.has(r.cid) || !!a.ok, g: String(a.g || a.a).slice(0, 80), r: String(a.r || "").slice(0, 120) };
       }
     }
     // Anything the judge skipped falls back to exact matching.

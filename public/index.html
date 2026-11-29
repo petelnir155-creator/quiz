@@ -78,6 +78,10 @@ tr.lead td{color:var(--pink)}
 .tabs button{padding:6px 14px;background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:500}
 .tabs button[aria-pressed=true]{background:var(--pink);color:var(--pink-ink);border-color:var(--pink)}
 .crown{font-family:var(--display);font-size:20px}
+.rules-btn{flex:none;background:var(--pink-soft);color:var(--ink);padding:8px 16px;font-size:15px}
+.rules-btn[aria-pressed=true]{background:var(--pink);color:var(--pink-ink)}
+.rules ol,.rules ul{margin:0;padding-inline-start:22px;display:flex;flex-direction:column;gap:6px}
+.rules h3{color:var(--pink);margin-top:4px}
 input[type=range]{accent-color:var(--pink)}
 .rate-item{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid var(--line)}
 .linkbtn{background:none;color:var(--muted);padding:0;font-weight:500;text-decoration:underline;font-size:13px}
@@ -89,7 +93,8 @@ input[type=range]{accent-color:var(--pink)}
 <div class="wrap" id="app">
   <header class="top">
     <img src="logo.jpg" alt="לוגו הצוות">
-    <div><h1>הבויידעם של הצוות</h1><div class="sub" id="today-label">המשחק היומי</div></div>
+    <div style="flex:1;min-width:0"><h1>הבויידעם של הצוות</h1><div class="sub" id="today-label">המשחק היומי</div></div>
+    <button class="rules-btn" id="rules-btn" aria-pressed="false">החוקים</button>
   </header>
   <div id="view"><div class="card"><p class="muted">טוען…</p></div></div>
 </div>
@@ -144,6 +149,27 @@ const POP = [
 ["שיר ישראלי","יש בשם השיר חיה"],["שיר ישראלי","יש בשם השיר אוכל"],["דמות מ'בנות הזהב'"]
 ];
 
+// עד כאן המאגר המקורי. קטגוריות חדשות נוספות רק בסוף, כדי שהמספור של הישנות לא ישתנה.
+const POP_V1=POP.length;
+POP.push(
+["משרד פרסום ישראלי"],["משרד פרסום ישראלי","יש בשם שם של אדם"],["משרד פרסום בינלאומי"],["משרד פרסום ישראלי שכבר לא קיים"],
+["סלב ישראלי"],["סלב ישראלי","השם הפרטי מתחיל באות מ'"],["סלב ישראלי","השתתף/ה בריאליטי"],["סלב ישראלי שהתפרסם ברשתות"],
+["זוג סלבס ישראלי"],["סלב ישראלי שעבר לחו\"ל"],["פרזנטור או פרזנטורית של פרסומת ישראלית"],["סלוגן של פרסומת ישראלית"],
+["ג'ינגל של פרסומת ישראלית"],["פרסומת ישראלית שכולם זוכרים"],["סלב ישראלי שהיה בפרסומת מביכה"]
+);
+
+// שאלות משרד: ה-AI לא מכיר את המשרד, אז הן לא נפסלות. רק מאחדים תשובות זהות ומחשבים נדירות.
+const OFFICE = [
+"העובד/ת הכי מיותר/ת במשרד","שם של תקציבאי/ת במשרד","מי עבד/ה על הקמפיין הכי מביך של השנה","מי הכי מאחר/ת לישיבות",
+"מי ישרוד/תשרוד הכי מעט זמן בהישרדות","מי מבקש/ת הכי הרבה שינויים ברגע האחרון","שם של קופירייטר/ית במשרד","שם של ארט/ית במשרד",
+"מי שולח/ת הכי הרבה הודעות אחרי שבע בערב","מי לוקח/ת אוכל של אחרים מהמקרר","מי יוחלף/תוחלף ראשון/ה ב-AI","מי נעלם/ת בדיוק בדדליין",
+"מי הכי מתלונן/ת במשרד","מי עובד/ת הכי מעט ומקבל/ת הכי הרבה קרדיט","מי ינהל/תנהל את המשרד בעוד עשר שנים","מי שם/ה הכי הרבה אימוג'ים בוואטסאפ",
+"המשפט הכי שחוק בישיבות קריאייטיב","הרעיון הכי גרוע ששמעת בישיבה","מי מגיע/ה ראשון/ה למשרד","מי הכי מאוהב/ת ב-ChatGPT",
+"מי יזכה/תזכה בפרס על קמפיין השנה","מקום לאכול ליד המשרד","תירוץ קלאסי לאיחור בפרויקט","קמפיין של המשרד שהיית מוחק/ת מהתיק",
+"קמפיין של המשרד שהכי גאים בו","מי הכי מבריז/ה מאירועי חברה","מי הכי מתחנף/ת להנהלה","מי עושה הכי הרבה הפסקות קפה",
+"מי הכי בטוח/ה שהרעיון שלו/ה גאוני","מה הריב הכי שווה במשרד","מי היה/תה מחזיק/ה הכי מעט בתור לקוח/ה של המשרד"
+];
+
 // שאלה יומית על חבר/ת צוות — {n} יוחלף בשם. השאלה לא מוצגת למי שהיא עליו/ה.
 const TEAM = [
 "שיר שמזכיר לך את {n}","מילה אחת שמתארת את {n}","המנה הכי '{n}' בוולט","דמות מסדרה ישראלית שהכי דומה ל{n}",
@@ -176,13 +202,17 @@ function weekStart(k){const n=dayNum(k);const dow=new Date(n*864e5).getUTCDay();
 
 // ---- deterministic daily rounds ----
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const ORDER=(()=>{const r=rng(20261129);const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-  const isMusic=i=>/^(שיר|זמר|להקה|ראפר|דואט)/.test(POP[i][0]);
-  const m=sh(POP.map((_,i)=>i).filter(isMusic)),o=sh(POP.map((_,i)=>i).filter(i=>!isMusic(i)));
+function buildOrder(count){const r=rng(20261129);const sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const ids=[...Array(count).keys()], isMusic=i=>/^(שיר|זמר|להקה|ראפר|דואט)/.test(POP[i][0]);
+  const m=sh(ids.filter(isMusic)),o=sh(ids.filter(i=>!isMusic(i)));
   // spread music evenly between the other categories
   const out=[];let mi=0,oi=0;const ratio=m.length/(m.length+o.length);
   while(mi<m.length||oi<o.length){if(oi>=o.length||(mi<m.length&&(mi+1)/(out.length+1)<=ratio+1e-9))out.push(m[mi++]);else out.push(o[oi++])}
-  return out})();
+  return out}
+const ORDER=buildOrder(POP_V1), ORDER2=buildOrder(POP.length);
+const OORDER=(()=>{const r=rng(4242);const a=OFFICE.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a})();
+// מ-30 בנובמבר 2026: 5 קטגוריות פופ ושאלת משרד אחת (לפני כן 6 פופ, כדי לא לשבור תוצאות שכבר נשמרו)
+const V2=dayNum("2026-11-30");
 const TORDER=(()=>{const r=rng(777);const a=TEAM.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a})();
 const EPOCH=dayNum("2026-11-29");
 // שבוע משחק: ראשון עד חמישי. כל יום מישהו אחר הוא "כוכב היום", כל אחד פעם בשבוע.
@@ -192,12 +222,13 @@ function dow(k){return new Date(dayNum(k)*864e5).getUTCDay()}
 function isGameDay(k){return dow(k)<GAME_DAYS}
 function starOf(k){const w=Math.round((weekStart(k)-weekStart("2026-11-29"))/7);return PLAYERS[(((dow(k)+w)%5)+5)%5]}
 function dayPlan(k){
-  const n=dayNum(k)-EPOCH, N=ORDER.length, base=(((n*(POP_PER_DAY+1))%N)+N)%N;
-  const pop=[];for(let i=0;i<POP_PER_DAY+1;i++){const idx=ORDER[(base+i)%N];pop.push({cid:"p"+idx,type:"pop",title:POP[idx][0],cond:POP[idx][1]||""})}
+  const d=dayNum(k), n=d-EPOCH, v2=d>=V2, ord=v2?ORDER2:ORDER, N=ord.length, base=(((n*7)%N)+N)%N;
+  const pop=[];for(let i=0;i<(v2?5:6);i++){const idx=ord[(base+i)%N];pop.push({cid:"p"+idx,type:"pop",title:POP[idx][0],cond:POP[idx][1]||""})}
+  if(v2){const O=OFFICE.length,o=OORDER[((n%O)+O)%O];pop.push({cid:"o"+o,type:"office",title:OFFICE[o],cond:""})}
   const star=starOf(k), T=TEAM.length, t=TORDER[((n%T)+T)%T];
   const title=gender(TEAM[t].replaceAll("{n}",star.name),star.f);
   const team={};PLAYERS.forEach(p=>{if(p.id!==star.id)team[p.id]={cid:"t"+t+"-"+star.id,type:"team",title,cond:"",subject:star.id,asker:p.id}});
-  return {shared:pop.slice(0,POP_PER_DAY), team, star:star.id};
+  return {shared:pop, team, star:star.id};
 }
 function roundsFor(k,pid){const p=dayPlan(k);return p.team[pid]?[...p.shared,p.team[pid]]:[...p.shared]}
 function allRounds(k){const p=dayPlan(k);return [...p.shared,...Object.values(p.team)]}
@@ -244,7 +275,7 @@ function myPlay(){return S.plays.find(p=>p.player===S.me)}
 
 // ---- judging ----
 function signature(plays){
-  const m={};for(const p of plays)for(const a of p.answers){const t=norm(a.text);if(!t||a.cid[0]!=="p")continue;(m[a.cid]=m[a.cid]||new Set()).add(t)}
+  const m={};for(const p of plays)for(const a of p.answers){const t=norm(a.text);if(!t||!/^[po]/.test(a.cid))continue;(m[a.cid]=m[a.cid]||new Set()).add(t)}
   return "v3"+JSON.stringify(Object.keys(m).sort().map(c=>[c,[...m[c]].sort()]));
 }
 let judgeRunning=false;
@@ -255,9 +286,9 @@ async function maybeJudge(){
   if(S.failedSig===sig)return;
   judgeRunning=true;S.judging=true;render();
   try{
-    const rounds=allRounds(S.today).filter(r=>r.type==="pop").map(r=>{
+    const rounds=allRounds(S.today).filter(r=>r.type!=="team").map(r=>{
       const set=new Map();for(const p of S.plays)for(const a of p.answers)if(a.cid===r.cid&&norm(a.text))set.set(norm(a.text),a.text.trim());
-      return {cid:r.cid,category:r.title,condition:r.cond||null,answers:[...set.values()]};
+      return {cid:r.cid,category:r.title,condition:r.cond||null,office:r.type==="office",answers:[...set.values()]};
     }).filter(r=>r.answers.length);
     const out=await api.judge({date:S.today,sig,rounds});
     if(out.pending){return} // someone else's browser is judging right now; the next refresh brings the result
@@ -268,7 +299,7 @@ async function maybeJudge(){
     S.judgeError=e&&e.code==="rate_limited"?"השופט עמוס כרגע, ננסה שוב בכניסה הבאה.":"השופט לא זמין כרגע. בינתיים כל תשובה שאינה ריקה נחשבת נכונה, והשוואה היא לפי כתיב זהה.";
   }finally{judgeRunning=false;S.judging=false;render()}
 }
-function fallbackVerdicts(){const v={};for(const p of S.plays)for(const a of p.answers){const t=norm(a.text);if(!t||a.cid[0]!=="p")continue;(v[a.cid]=v[a.cid]||{})[t]={ok:true,g:t}}return v}
+function fallbackVerdicts(){const v={};for(const p of S.plays)for(const a of p.answers){const t=norm(a.text);if(!t||!/^[po]/.test(a.cid))continue;(v[a.cid]=v[a.cid]||{})[t]={ok:true,g:t}}return v}
 async function writeJudge(sig,verdicts,by){
   const doc={sig,verdicts,by,at:new Date().toISOString()};
   S.judge=doc;try{await api.save({kind:"judge",date:S.today,doc})}catch(e){}
@@ -322,10 +353,40 @@ const crownTitle=p=>p.f?"מלכת השבוע":"מלך השבוע";
 function render(){
   $("#today-label").textContent=hebDate(S.today);
   const v=$("#view");
-  if(!S.me){v.innerHTML=pickView();bindPick();return}
+  if(!S.me&&S.view!=="rules"){v.innerHTML=pickView();bindPick();return}
+  $("#rules-btn").setAttribute("aria-pressed",S.view==="rules");
   if(S.view==="game"){return} // game renders itself
+  if(S.view==="rules"){v.innerHTML=rulesView();bindCommon();return}
   if(S.view==="results"){v.innerHTML=resultsView();bindCommon();return}
   v.innerHTML=homeView();bindCommon();
+}
+function rulesView(){
+  const plan=dayPlan(S.today), star=PLAYERS.find(p=>p.id===plan.star);
+  return `<div class="card rules">
+    <h2>החוקים</h2>
+    <p>משחק קטן, אגו גדול. המטרה: לכתוב תשובה נכונה שאף אחד אחר בצוות לא חשב/ה עליה.</p>
+    <h3>מתי משחקים</h3>
+    <ul><li>מראשון עד חמישי. בשישי ושבת נחים (ומתכננים נקמה).</li>
+    <li>משחקים מתי שרוצים במהלך היום, אבל רק המשחק הראשון נספר. אחריו אפשר לשחק שוב לאימון, בלי השפעה על כלום.</li></ul>
+    <h3>מה יש בכל יום</h3>
+    <ul><li>7 סבבים, 30 שניות לכל סבב. נגמר הזמן? עוברים הלאה עם מה שהספקתם לכתוב.</li>
+    <li>5 קטגוריות פופ ישראלי, כמו "שיר של משינה" או "סלב ישראלי". כולם מקבלים את אותן קטגוריות.</li>
+    <li>שאלת משרד אחת, למשל "העובד/ת הכי מיותר/ת במשרד". פה אין תשובה לא נכונה, יש רק תשובה שכולם חשבו עליה.</li>
+    <li>שאלה אחת על כוכב/ת היום.</li></ul>
+    <h3>כוכב/ת היום ⭐</h3>
+    <ul><li>כל יום מישהו אחר הוא הכוכב/ת, וכל אחד מקבל את הכבוד פעם בשבוע.${isGameDay(S.today)?` היום זה <b>${esc(star.name)}</b>.`:""}</li>
+    <li>כל השאר עונים על אותה שאלה עליו/ה, למשל "חיה שהכי מתארת את…".</li>
+    <li>הכוכב/ת משחק/ת רק את 6 הסבבים הכלליים, ואז נותן/ת ציון 0 עד 100 לכל תשובה עליו/ה. כן, זה הרגע לסגור חשבונות.</li>
+    <li>הכוכב/ת צובר/ת נקודות לטבלה השבועית, אבל לא יכול/ה לזכות באותו יום.</li></ul>
+    <h3>השופט והנדירות</h3>
+    <ul><li>שופט AI בודק את תשובות הפופ. הוא מקל: שגיאות כתיב, שמות חלקיים וכינויים עוברים, וספק תמיד לטובת השחקן.</li>
+    <li>הוא גם מאחד תשובות שמתכוונות לאותו דבר. "אריק" ו"אריק איינשטיין" נחשבות לאותה תשובה.</li>
+    <li>${SHOW_SCORES?"ניקוד לפי נדירות: תשובה שרק את/ה כתבת שווה 100, שניים 60, שלושה 40, ארבעה 20, כולם 10, ותשובה שגויה 0.":"ככל שפחות אנשים כתבו את התשובה שלך, ככה היא שווה יותר. תשובה ייחודית היא המטרה."}</li>
+    <li>השופט פסל לך תשובה נכונה? במסך התוצאות יש כפתור <b>ערעור</b>, ורק מי שכתב/ה את התשובה רואה אותו. ערעור מקבל את התשובה, אז תשתמשו בו ביושר (או לפחות בחן).</li></ul>
+    <h3>טבלה</h3>
+    <ul><li>השבוע מתחיל ביום ראשון. מי שמוביל/ה בסוף השבוע הוא מלך או מלכת השבוע 👑</li></ul>
+    <div class="row"><button class="btn ghost" id="home">חזרה</button></div>
+  </div>`;
 }
 function pickView(){
   return `<div class="card"><h2>מי משחק/ת?</h2><p class="muted">בוחרים פעם אחת, והדפדפן יזכור.</p>
@@ -348,7 +409,7 @@ function homeView(){
   <div class="card">
     <div class="row" style="justify-content:space-between"><h2>שלום ${esc(me.name)}</h2><button class="linkbtn" id="switch">לא ${esc(me.name)}? החלפת שחקן</button></div>
     ${!isGameDay(S.today)?`<div class="banner">היום אין משחק. המשחק רץ מראשון עד חמישי, ונחזור ביום ראשון.</div>`:
-      plan.star===S.me?`<p><b>${gw(me,"אתה כוכב היום","את כוכבת היום")} ⭐</b> כולם עונים היום על שאלה עליך, ו${gw(me,"אתה נותן","את נותנת")} ציון לכל תשובה. ${gw(me,"אתה משחק","את משחקת")} רק ב-6 סבבי הפופ, 30 שניות לכל סבב. הנקודות נספרות לטבלה השבועית, אבל היום אי אפשר לזכות.</p>`:
+      plan.star===S.me?`<p><b>${gw(me,"אתה כוכב היום","את כוכבת היום")} ⭐</b> כולם עונים היום על שאלה עליך, ו${gw(me,"אתה נותן","את נותנת")} ציון לכל תשובה. ${gw(me,"אתה משחק","את משחקת")} רק ב-6 הסבבים הכלליים, 30 שניות לכל סבב. הנקודות נספרות לטבלה השבועית, אבל היום אי אפשר לזכות.</p>`:
       `<p>7 סבבים, 30 שניות לכל סבב. ${SHOW_SCORES?"כתבו תשובה נכונה שאף אחד אחר בצוות לא יחשוב עליה.":"כתבו תשובה נכונה, ועדיף כזו שאף אחד אחר בצוות לא יחשוב עליה."} ${gw(star,"כוכב","כוכבת")} היום: <b>${esc(star.name)}</b> ⭐ הסבב האחרון הוא שאלה ${gw(star,"עליו","עליה")}, ו${gw(star,"הוא נותן","היא נותנת")} ציון לתשובה.</p>`}
     ${SHOW_SCORES?`<div class="ladder"><span>לבד: 100</span><span>שניים: 60</span><span>שלושה: 40</span><span>ארבעה: 20</span><span>כולם: 10</span><span>שגוי: 0</span></div>`:""}
     ${played?`<div class="banner">כבר שיחקת היום, והתוצאה הראשונה שלך נשמרה. אפשר לשחק שוב לאימון, זה לא ייספר.</div>`:""}
@@ -409,7 +470,7 @@ function resultsView(){
     ${R.team.length?`<div class="res-round"><div class="round-no">שאלת הצוות על ${esc(PNAME[plan.star])} ⭐</div><h3>${esc(R.team[0].round.title)}</h3>
       ${R.team.map(t=>`<div class="grp ${t.round.asker===S.me?"me":""}"><div class="ans">${t.text?esc(t.text):"(בלי תשובה)"} <span class="who">${esc(PNAME[t.round.asker])}</span></div><div class="pts"><span class="tag ${t.rating!=null?"uniq":""}">${t.rating!=null?`ציון ${t.rating}`:`מחכה לציון של ${esc(PNAME[t.round.subject])}`}</span></div></div>`).join("")}</div>`:""}
     ${order.map((r,i)=>{if(r.type==="team")return "";const x=R.rounds[r.cid];if(!x||(!x.groups.length&&!x.bad.length))return "";
-      return `<div class="res-round"><div class="round-no">${r.type==="team"?"שאלת הצוות":"קטגוריה"}</div><h3>${esc(r.title)}${r.cond?` <span class="cond">· ${esc(r.cond)}</span>`:""}</h3>
+      return `<div class="res-round"><div class="round-no">${r.type==="office"?"שאלת משרד":"קטגוריה"}</div><h3>${esc(r.title)}${r.cond?` <span class="cond">· ${esc(r.cond)}</span>`:""}</h3>
       ${x.groups.map(G=>`<div class="grp ${G.who.includes(S.me)?"me":""}"><div class="ans">${esc(G.label)} <span class="who">${esc(G.who.map(w=>PNAME[w]).join(", "))}</span></div><div class="pts">${SHOW_SCORES?G.pts:`<span class="tag ${G.who.length===1?"uniq":""}">${G.who.length===1?"✓ תשובה ייחודית":`✓ ${G.who.length} ענו את זה`}</span>`}</div></div>`).join("")}
       ${x.bad.map(b=>`<div class="grp bad ${b.who===S.me?"me":""}"><div class="ans"><s>${esc(b.text)}</s> <span class="who">${esc(PNAME[b.who])}</span>${b.reason?`<div class="why">${esc(b.reason)}</div>`:""}${!b.pending&&!b.empty&&b.who===S.me?`<button class="linkbtn" data-appeal="${esc(b.cid)}" data-t="${esc(b.t)}">ערעור: התשובה נכונה</button>`:""}</div><div class="pts">${SHOW_SCORES?0:`<span class="tag ${b.pending?"":"no"}">${b.pending?"ממתינה לשופט":b.empty?"לא נענתה":"✗ נפסלה"}</span>`}</div></div>`).join("")}
       </div>`}).join("")}
@@ -443,7 +504,7 @@ function showRound(){
   const g=S.game,r=g.rounds[g.i];
   $("#view").innerHTML=`<div class="card">
     ${S.practice?`<div class="banner">משחק אימון. התוצאה לא תישמר.</div>`:""}
-    <div class="row" style="justify-content:space-between"><span class="round-no">סבב ${g.i+1} מתוך ${g.rounds.length}${r.type==="team"?" · שאלת הצוות":""}</span><span class="secs" id="secs">${ROUND_SECS}</span></div>
+    <div class="row" style="justify-content:space-between"><span class="round-no">סבב ${g.i+1} מתוך ${g.rounds.length}${r.type==="office"?" · שאלת משרד":""}${r.type==="team"?" · שאלת הצוות":""}</span><span class="secs" id="secs">${ROUND_SECS}</span></div>
     <div class="timer"><i id="bar"></i></div>
     <h2 class="cat">${esc(r.title)}</h2>
     ${r.cond?`<div class="cond">התנאי: ${esc(r.cond)}</div>`:""}
@@ -471,6 +532,7 @@ async function finishGame(){
   S.practiceDone=S.practice;S.view="results";render();scrollTo(0,0);maybeJudge();
 }
 
+$("#rules-btn").onclick=()=>{if(S.view==="game")return;S.view=S.view==="rules"?"home":"rules";render();scrollTo(0,0)};
 render();
 initDb();
 setInterval(()=>{const k=dateKey();if(k!==S.today&&S.view!=="game"){S.today=k;S.plays=[];S.judge=null;S.appeals={};S.ratings={};lastState="";poll(true)}},60000);
