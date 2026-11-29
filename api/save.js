@@ -32,7 +32,20 @@ export default async function handler(req, res) {
       case "appeal": {
         const cid = str(b.cid, 40), t = str(b.t, 120);
         if (!cid || !t) throw bad("bad_appeal");
-        await db.addAppeal(b.date, cid, t, { by: str(b.by, 10), at });
+        // An appeal waits for ניר to decide. Don't reopen one that was already sent or decided.
+        const cur = (await db.getState(b.date)).appeals?.[cid]?.[t];
+        if (cur) return send(res, 200, { ok: true, kept: true });
+        await db.addAppeal(b.date, cid, t, { by: player(b.by), at, status: "pending" });
+        return send(res, 200, { ok: true });
+      }
+      case "appeal_decide": {
+        // Only ניר approves or rejects appeals.
+        if (b.by !== "nir") throw Object.assign(new Error("not_allowed"), { status: 403 });
+        const cid = str(b.cid, 40), t = str(b.t, 120), status = b.status;
+        if (!cid || !t || !["approved", "rejected"].includes(status)) throw bad("bad_decision");
+        const cur = (await db.getState(b.date)).appeals?.[cid]?.[t];
+        if (!cur) throw bad("no_appeal");
+        await db.addAppeal(b.date, cid, t, { ...cur, status, decided_at: at });
         return send(res, 200, { ok: true });
       }
       case "scores": {

@@ -307,6 +307,10 @@ async function writeJudge(sig,verdicts,by){
   S.judge=doc;try{await api.save({kind:"judge",date:S.today,doc})}catch(e){}
   await saveScores();
 }
+// Appeals: old ones (no status) were accepted automatically, new ones wait for ניר.
+const appealOf=(cid,t)=>S.appeals[cid]&&S.appeals[cid][t];
+const appealOk=(cid,t)=>{const m=appealOf(cid,t);return !!m&&(!m.status||m.status==="approved")};
+const ADMIN="nir";
 function computeDay(){
   const res={rounds:{},totals:{}};
   const v=(S.judge&&S.judge.verdicts)||{};
@@ -321,7 +325,7 @@ function computeDay(){
       const ver=t&&v[r.cid]&&v[r.cid][t];
       if(!t){bad.push({who:p.player,text:"(בלי תשובה)",empty:true});continue}
       if(!ver){bad.push({who:p.player,text:a.text,pending:true});continue}
-      if(!ver.ok&&!(S.appeals[r.cid]&&S.appeals[r.cid][t])){bad.push({who:p.player,text:a.text,reason:ver.r||"",cid:r.cid,t});continue}
+      if(!ver.ok&&!appealOk(r.cid,t)){const m=appealOf(r.cid,t);bad.push({who:p.player,text:a.text,reason:ver.r||"",cid:r.cid,t,appeal:m?m.status:null});continue}
       const g=norm(ver.g)||t;if(!groups.has(g))groups.set(g,{label:ver.g,who:[],texts:[]});const G=groups.get(g);G.who.push(p.player);G.texts.push(a.text)}
     const list=[...groups.values()].map(G=>({...G,pts:LADDER[G.who.length]||10}));
     list.forEach(G=>G.who.forEach(w=>res.totals[w]+=G.pts));
@@ -409,7 +413,7 @@ function rulesView(){
     <ul><li>שופטת AI בודקת את תשובות הפופ. היא מקלה: שגיאות כתיב, שמות חלקיים וכינויים עוברים, וספק תמיד לטובת השחקנית.</li>
     <li>היא גם מאחדת תשובות שמתכוונות לאותו דבר. "אריק" ו"אריק איינשטיין" נחשבות לאותה תשובה.</li>
     <li>${SHOW_SCORES?"ניקוד לפי נדירות: תשובה שרק את כתבת שווה 100, שתיים 60, שלוש 40, ארבע 20, כולן 10, ותשובה שגויה 0.":"ככל שפחות אנשים כתבו את התשובה שלך, ככה היא שווה יותר. תשובה ייחודית היא המטרה."}</li>
-    <li>השופטת פסלה לך תשובה נכונה? במסך התוצאות יש כפתור <b>ערעור</b>, ורק מי שכתבה את התשובה רואה אותו. ערעור מקבל את התשובה, אז תשתמשי בו ביושר (או לפחות בחן).</li></ul>
+    <li>השופטת פסלה לך תשובה נכונה? במסך התוצאות יש כפתור <b>ערעור</b>, ורק מי שכתבה את התשובה רואה אותו. הערעור נשלח לניר, ורק ניר מאשרת או דוחה אותו. אם הוא מאושר, התשובה נחשבת נכונה.</li></ul>
     <h3>טבלה</h3>
     <ul><li>השבוע מתחיל ביום ראשון. מי שמובילה בסוף השבוע היא מלכת השבוע 👑</li></ul>
     <div class="row"><button class="btn ghost" id="home">חזרה</button></div>
@@ -429,7 +433,7 @@ function storageNote(){
 function homeView(){
   const me=PLAYERS.find(p=>p.id===S.me), played=myPlay(), plan=dayPlan(S.today), star=PLAYERS.find(p=>p.id===plan.star);
   const who=PLAYERS.map(p=>`<span class="chip ${S.plays.some(x=>x.player===p.id)?"done":""}">${esc(p.name)}${S.plays.some(x=>x.player===p.id)?" ✓":""}</span>`).join("");
-  return `${storageNote()}${rateCard()}
+  return `${storageNote()}${appealsCard()}${rateCard()}
   <div class="card">
     <div class="row" style="justify-content:space-between"><h2>שלום ${esc(me.name)}</h2><button class="linkbtn" id="switch">לא ${esc(me.name)}? החלפת שחקנית</button></div>
     ${!isGameDay(S.today)?`<div class="banner">היום אין משחק. המשחק רץ מראשון עד חמישי, ונחזור ביום ראשון.</div>`:
@@ -444,6 +448,19 @@ function homeView(){
     <div class="small muted">מי כבר שיחקה היום:</div><div class="chips">${who}</div>`:""}
   </div>
   `;
+}
+function appealsCard(){
+  if(S.me!==ADMIN)return "";
+  const rounds=Object.fromEntries(allRounds(S.today).map(r=>[r.cid,r])),items=[];
+  for(const [cid,m] of Object.entries(S.appeals))for(const [t,a] of Object.entries(m))if(a&&a.status==="pending"){
+    const p=S.plays.find(x=>x.player===a.by),ans=p&&p.answers.find(x=>x.cid===cid);
+    items.push({cid,t,by:a.by,text:ans&&ans.text?ans.text:t,q:rounds[cid]?rounds[cid].title:""})}
+  if(!items.length)return "";
+  return `<div class="card"><h2>ערעורים מחכים לך (${items.length})</h2>
+    ${items.map(i=>`<div class="rate-item"><div class="small muted">${esc(i.q)}</div>
+      <div class="banner" style="font-size:18px">${esc(i.text)} <span class="who">${esc(PNAME[i.by]||"")}</span></div>
+      <div class="row"><button class="btn" data-decide="approved" data-cid="${esc(i.cid)}" data-t="${esc(i.t)}">אישור</button><button class="btn ghost" data-decide="rejected" data-cid="${esc(i.cid)}" data-t="${esc(i.t)}">דחייה</button></div></div>`).join("")}
+  </div>`;
 }
 function rateCard(){
   const plan=dayPlan(S.today);if(!isGameDay(S.today)||plan.star!==S.me)return "";
@@ -477,7 +494,7 @@ function resultsView(){
     <h2>תוצאות היום</h2>
     ${S.judging?`<p class="muted">השופטת בודקת את התשובות…</p>`:""}
     ${S.judgeError?`<div class="banner">${esc(S.judgeError)}</div>`:""}
-    ${!SHOW_SCORES?`<p class="small muted">ה-AI בודק כל תשובה. <b>תשובה ייחודית</b> היא נכונה ואף אחת אחרת לא כתבה אותה. תשובה שה-AI לא קיבל מסומנת <b>נפסלה</b>, עם הסיבה. אם היא בעצם נכונה, מי שכתבה אותה לוחצת על <b>ערעור</b> והיא מתקבלת.</p>`:""}
+    ${!SHOW_SCORES?`<p class="small muted">ה-AI בודק כל תשובה. <b>תשובה ייחודית</b> היא נכונה ואף אחת אחרת לא כתבה אותה. תשובה שה-AI לא קיבל מסומנת <b>נפסלה</b>, עם הסיבה. אם היא בעצם נכונה, מי שכתבה אותה לוחצת על <b>ערעור</b>, והערעור נשלח לניר לאישור.</p>`:""}
     ${!SHOW_SCORES?(missing.length?`<p class="small muted">עוד לא שיחקו: ${esc(missing.join(", "))}. התשובות שלהן יופיעו כאן כשיסיימו.</p>`:`<p class="small muted">כולן שיחקו היום.</p>`):missing.length?`<p class="small muted">ניקוד זמני. עוד לא שיחקו: ${esc(missing.join(", "))}. הניקוד יתעדכן כשהן יסיימו.</p>`:`<p class="small muted">כולן שיחקו. זה הניקוד הסופי של היום.</p>`}
     ${SHOW_SCORES?`<table><tbody>${totals.map(([id,s],i)=>`<tr class="${id===winner?"lead":""}"><td>${id===winner?"👑 ":id===plan.star?"⭐ ":""}${esc(PNAME[id]||id)}</td><td class="num">${s}</td></tr>`).join("")}</tbody></table>`:""}
   </div>
@@ -487,7 +504,7 @@ function resultsView(){
     ${order.map((r,i)=>{if(r.type==="team")return "";const x=R.rounds[r.cid];if(!x||(!x.groups.length&&!x.bad.length))return "";
       return `<div class="res-round"><div class="round-no">${r.type==="office"?"שאלת משרד":"קטגוריה"}</div><h3>${esc(r.title)}${r.cond?` <span class="cond">· ${esc(r.cond)}</span>`:""}</h3>
       ${x.groups.map(G=>`<div class="grp ${G.who.includes(S.me)?"me":""}"><div class="ans">${esc(G.label)} <span class="who">${esc(G.who.map(w=>PNAME[w]).join(", "))}</span></div><div class="pts">${SHOW_SCORES?G.pts:`<span class="tag ${G.who.length===1?"uniq":""}">${G.who.length===1?"✓ תשובה ייחודית":`✓ ${G.who.length} ענו את זה`}</span>`}</div></div>`).join("")}
-      ${x.bad.map(b=>`<div class="grp bad ${b.who===S.me?"me":""}"><div class="ans"><s>${esc(b.text)}</s> <span class="who">${esc(PNAME[b.who])}</span>${b.reason?`<div class="why">${esc(b.reason)}</div>`:""}${!b.pending&&!b.empty&&b.who===S.me?`<button class="linkbtn" data-appeal="${esc(b.cid)}" data-t="${esc(b.t)}">ערעור: התשובה נכונה</button>`:""}</div><div class="pts">${SHOW_SCORES?0:`<span class="tag ${b.pending?"":"no"}">${b.pending?"ממתינה לשופטת":b.empty?"לא נענתה":"✗ נפסלה"}</span>`}</div></div>`).join("")}
+      ${x.bad.map(b=>`<div class="grp bad ${b.who===S.me?"me":""}"><div class="ans"><s>${esc(b.text)}</s> <span class="who">${esc(PNAME[b.who])}</span>${b.reason?`<div class="why">${esc(b.reason)}</div>`:""}${b.appeal==="pending"?`<div class="why">הערעור נשלח לניר</div>`:b.appeal==="rejected"?`<div class="why">ניר דחתה את הערעור</div>`:""}${!b.pending&&!b.empty&&!b.appeal&&b.who===S.me?`<button class="linkbtn" data-appeal="${esc(b.cid)}" data-t="${esc(b.t)}">ערעור: התשובה נכונה</button>`:""}</div><div class="pts">${SHOW_SCORES?0:`<span class="tag ${b.pending?"":"no"}">${b.pending?"ממתינה לשופטת":b.empty?"לא נענתה":"✗ נפסלה"}</span>`}</div></div>`).join("")}
       </div>`}).join("")}
   </div>
   <div class="row"><button class="btn ghost" id="home">${SHOW_SCORES?"חזרה לטבלה":"חזרה"}</button></div>`;
@@ -502,9 +519,13 @@ function bindCommon(){
     try{await api.save({kind:"rating",date:S.today,subject:S.me,asker:id,cid:b.dataset.cid,score:+inp.value});delete S.rateDrafts[id];await poll(true);render()}
     catch(e){$("#rm-"+id).textContent="הציון לא נשמר, נסו שוב";b.disabled=false}});
   document.querySelectorAll("[data-appeal]").forEach(b=>b.onclick=async()=>{
-    if(!S.db)return;b.disabled=true;b.textContent="מאשר…";
-    try{await api.save({kind:"appeal",date:S.today,cid:b.dataset.appeal,t:b.dataset.t,by:S.me});await poll(true)}catch(e){b.textContent="הערעור לא נשמר, נסו שוב";b.disabled=false}});
+    if(!S.db)return;b.disabled=true;b.textContent="שולחת לניר…";
+    try{await api.save({kind:"appeal",date:S.today,cid:b.dataset.appeal,t:b.dataset.t,by:S.me});await poll(true)}catch(e){b.textContent="הערעור לא נשמר, נסי שוב";b.disabled=false}});
   document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;render()});
+  document.querySelectorAll("[data-decide]").forEach(b=>b.onclick=async()=>{
+    if(!S.db)return;b.disabled=true;
+    try{await api.save({kind:"appeal_decide",date:S.today,cid:b.dataset.cid,t:b.dataset.t,status:b.dataset.decide,by:S.me});await poll(true);await saveScores();render()}
+    catch(e){b.textContent="לא נשמר, נסי שוב";b.disabled=false}});
 }
 
 // ---- game ----
