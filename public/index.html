@@ -78,6 +78,8 @@ tr.lead td{color:var(--pink)}
 .tabs button{padding:6px 14px;background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:500}
 .tabs button[aria-pressed=true]{background:var(--pink);color:var(--pink-ink);border-color:var(--pink)}
 .crown{font-family:var(--display);font-size:20px}
+input[type=range]{accent-color:var(--pink)}
+.rate-item{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid var(--line)}
 .linkbtn{background:none;color:var(--muted);padding:0;font-weight:500;text-decoration:underline;font-size:13px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -183,22 +185,27 @@ const ORDER=(()=>{const r=rng(20261129);const sh=a=>{for(let i=a.length-1;i>0;i-
   return out})();
 const TORDER=(()=>{const r=rng(777);const a=TEAM.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a})();
 const EPOCH=dayNum("2026-11-29");
+// שבוע משחק: ראשון עד חמישי. כל יום מישהו אחר הוא "כוכב היום", כל אחד פעם בשבוע.
+// כולם עונים על שאלה אחת עליו/ה, והכוכב/ת נותן/ת ציון לכל תשובה. הכוכב/ת משחק/ת רק בסבבי הפופ ולא יכול/ה לזכות באותו יום.
+const GAME_DAYS=5;
+function dow(k){return new Date(dayNum(k)*864e5).getUTCDay()}
+function isGameDay(k){return dow(k)<GAME_DAYS}
+function starOf(k){const w=Math.round((weekStart(k)-weekStart("2026-11-29"))/7);return PLAYERS[(((dow(k)+w)%5)+5)%5]}
 function dayPlan(k){
   const n=dayNum(k)-EPOCH, N=ORDER.length, base=(((n*(POP_PER_DAY+1))%N)+N)%N;
   const pop=[];for(let i=0;i<POP_PER_DAY+1;i++){const idx=ORDER[(base+i)%N];pop.push({cid:"p"+idx,type:"pop",title:POP[idx][0],cond:POP[idx][1]||""})}
-  const shift=(((n%4)+4)%4)+1, T=TEAM.length; // 1..4, so nobody gets a question about themselves
-  const team={};PLAYERS.forEach((asker,i)=>{const subj=PLAYERS[(i+shift)%5],si=(i+shift)%5;
-    const t=TORDER[(((n*5+si)%T)+T)%T];
-    team[asker.id]={cid:"t"+t+"-"+subj.id,type:"team",title:gender(TEAM[t].replaceAll("{n}",subj.name),subj.f),cond:"",subject:subj.id,asker:asker.id}});
-  return {shared:pop.slice(0,POP_PER_DAY), team};
+  const star=starOf(k), T=TEAM.length, t=TORDER[((n%T)+T)%T];
+  const title=gender(TEAM[t].replaceAll("{n}",star.name),star.f);
+  const team={};PLAYERS.forEach(p=>{if(p.id!==star.id)team[p.id]={cid:"t"+t+"-"+star.id,type:"team",title,cond:"",subject:star.id,asker:p.id}});
+  return {shared:pop.slice(0,POP_PER_DAY), team, star:star.id};
 }
-function roundsFor(k,pid){const p=dayPlan(k);return [...p.shared, p.team[pid]]}
-function allRounds(k){const p=dayPlan(k);return [...p.shared,...PLAYERS.map(x=>p.team[x.id])]}
+function roundsFor(k,pid){const p=dayPlan(k);return p.team[pid]?[...p.shared,p.team[pid]]:[...p.shared]}
+function allRounds(k){const p=dayPlan(k);return [...p.shared,...Object.values(p.team)]}
 function gender(txt,f){return txt.replace(/(\S+)\/(תה|ה|ת)(?=\s|$)/g,(m,w,suf)=>f?(w==="היה"?"הייתה":w.replace(/[םןץףך]$/,c=>({"ם":"מ","ן":"נ","ץ":"צ","ף":"פ","ך":"כ"})[c])+suf):w)}
-function teamAbout(k,pid){const p=dayPlan(k);return Object.values(p.team).find(r=>r.subject===pid)}
+const gw=(p,m,f)=>p&&p.f?f:m;
 
 // ---- state ----
-const S={me:ls.get("boydem.me"),today:dateKey(),db:null,plays:[],scores:{},judge:null,appeals:{},ratings:{},tab:"week",view:"home",game:null,practice:false,judging:false,dbState:"loading"};
+const S={me:ls.get("boydem.me"),today:dateKey(),db:null,plays:[],scores:{},judge:null,appeals:{},ratings:{},rateDrafts:{},tab:"week",view:"home",game:null,practice:false,judging:false,dbState:"loading"};
 
 function norm(s){return String(s||"").replace(/[֑-ׇ]/g,"").replace(/["'`״׳.,!?\-–_()]/g," ").replace(/\s+/g," ").trim().toLowerCase()}
 
@@ -274,7 +281,7 @@ function computeDay(){
   res.team=[];
   for(const r of allRounds(S.today)){
     if(r.type==="team"){const p=S.plays.find(x=>x.player===r.asker);if(!p)continue;const a=p.answers.find(x=>x.cid===r.cid);
-      const rt=S.ratings[r.subject];const item={round:r,text:a?a.text:"",rating:rt?rt.score:null};res.team.push(item);
+      const rt=S.ratings[r.asker];const item={round:r,text:a?a.text:"",rating:rt?rt.score:null};res.team.push(item);
       if(item.rating!=null)res.totals[r.asker]+=item.rating;continue}
     const groups=new Map(),bad=[];
     for(const p of S.plays){const a=p.answers.find(x=>x.cid===r.cid);if(!a)continue;const t=norm(a.text);
@@ -291,12 +298,12 @@ function computeDay(){
   return res;
 }
 async function saveScores(){
-  if(!S.db)return;
+  if(!S.db||!isGameDay(S.today))return;
   const {totals}=computeDay();
   const final=!!S.judge&&S.judge.by==="ai";
   const cur=S.scores[S.today];
   if(cur&&JSON.stringify(cur.totals)===JSON.stringify(totals)&&cur.final===final)return;
-  const doc={date:S.today,totals,final,players:Object.keys(totals).length};
+  const doc={date:S.today,totals,final,players:Object.keys(totals).length,star:dayPlan(S.today).star};
   S.scores[S.today]=doc;
   try{await api.save({kind:"scores",date:S.today,doc})}catch(e){}
 }
@@ -332,7 +339,7 @@ function storageNote(){
   return "";
 }
 function homeView(){
-  const me=PLAYERS.find(p=>p.id===S.me), played=myPlay(), plan=dayPlan(S.today);
+  const me=PLAYERS.find(p=>p.id===S.me), played=myPlay(), plan=dayPlan(S.today), star=PLAYERS.find(p=>p.id===plan.star);
   const who=PLAYERS.map(p=>`<span class="chip ${S.plays.some(x=>x.player===p.id)?"done":""}">${esc(p.name)}${S.plays.some(x=>x.player===p.id)?" ✓":""}</span>`).join("");
   const wk=board("week"),lw=board("lastweek"),mo=board("month");
   const rows=(S.tab==="week"?wk:mo);
@@ -340,14 +347,16 @@ function homeView(){
   return `${storageNote()}${rateCard()}
   <div class="card">
     <div class="row" style="justify-content:space-between"><h2>שלום ${esc(me.name)}</h2><button class="linkbtn" id="switch">לא ${esc(me.name)}? החלפת שחקן</button></div>
-    <p>7 סבבים, 30 שניות לכל סבב. ${SHOW_SCORES?"כתבו תשובה נכונה שאף אחד אחר בצוות לא יחשוב עליה.":"כתבו תשובה נכונה, ועדיף כזו שאף אחד אחר בצוות לא יחשוב עליה."} אחד הסבבים הוא שאלה על מישהו מהצוות, ומי שהשאלה עליו/ה נותן/ת ציון לתשובה.</p>
+    ${!isGameDay(S.today)?`<div class="banner">היום אין משחק. המשחק רץ מראשון עד חמישי, ונחזור ביום ראשון.</div>`:
+      plan.star===S.me?`<p><b>${gw(me,"אתה כוכב היום","את כוכבת היום")} ⭐</b> כולם עונים היום על שאלה עליך, ו${gw(me,"אתה נותן","את נותנת")} ציון לכל תשובה. ${gw(me,"אתה משחק","את משחקת")} רק ב-6 סבבי הפופ, 30 שניות לכל סבב. הנקודות נספרות לטבלה השבועית, אבל היום אי אפשר לזכות.</p>`:
+      `<p>7 סבבים, 30 שניות לכל סבב. ${SHOW_SCORES?"כתבו תשובה נכונה שאף אחד אחר בצוות לא יחשוב עליה.":"כתבו תשובה נכונה, ועדיף כזו שאף אחד אחר בצוות לא יחשוב עליה."} ${gw(star,"כוכב","כוכבת")} היום: <b>${esc(star.name)}</b> ⭐ הסבב האחרון הוא שאלה ${gw(star,"עליו","עליה")}, ו${gw(star,"הוא נותן","היא נותנת")} ציון לתשובה.</p>`}
     ${SHOW_SCORES?`<div class="ladder"><span>לבד: 100</span><span>שניים: 60</span><span>שלושה: 40</span><span>ארבעה: 20</span><span>כולם: 10</span><span>שגוי: 0</span></div>`:""}
     ${played?`<div class="banner">כבר שיחקת היום, והתוצאה הראשונה שלך נשמרה. אפשר לשחק שוב לאימון, זה לא ייספר.</div>`:""}
-    <div class="row">
+    ${isGameDay(S.today)?`<div class="row">
       <button class="btn" id="start">${played?"משחק אימון":"מתחילים"}</button>
       ${played?`<button class="btn ghost" id="show-res">תוצאות היום</button>`:""}
     </div>
-    <div class="small muted">מי כבר שיחק היום:</div><div class="chips">${who}</div>
+    <div class="small muted">מי כבר שיחק היום:</div><div class="chips">${who}</div>`:""}
   </div>
   ${SHOW_SCORES?`<div class="card">
     <div class="row" style="justify-content:space-between"><h2>טבלה</h2>
@@ -361,25 +370,32 @@ function homeView(){
   </div>`:""}`;
 }
 function rateCard(){
-  const r=teamAbout(S.today,S.me);if(!r)return "";
-  const p=S.plays.find(x=>x.player===r.asker);if(!p)return "";
-  const a=p.answers.find(x=>x.cid===r.cid);const text=a&&a.text?a.text:"";
-  const cur=S.ratings[S.me];const val=cur?cur.score:(S.rateDraft??50);
+  const plan=dayPlan(S.today);if(!isGameDay(S.today)||plan.star!==S.me)return "";
+  const items=Object.values(plan.team).map(r=>{const p=S.plays.find(x=>x.player===r.asker);const a=p&&p.answers.find(x=>x.cid===r.cid);return {r,played:!!p,text:a&&a.text?a.text:""}});
+  if(!items.some(i=>i.played))return "";
+  const done=items.filter(i=>S.ratings[i.r.asker]).length, open=items.filter(i=>i.played&&i.text&&!S.ratings[i.r.asker]).length;
+  const me=PLAYERS.find(p=>p.id===S.me);
   return `<div class="card">
-    <h2>${cur?"הציון שנתת":"מחכה לך ציון"}</h2>
-    <p class="muted small">${esc(PNAME[r.asker])} קיבל/ה היום שאלה עליך:</p>
-    <h3>${esc(r.title)}</h3>
-    <div class="banner" style="font-size:18px">${text?esc(text):"(לא נכתבה תשובה)"}</div>
-    ${text?`<label for="rate" class="small muted">כמה התשובה קולעת? 0 עד 100</label>
-    <div class="row"><input type="range" id="rate" min="0" max="100" step="10" value="${val}" style="flex:1"><span class="secs" id="rate-val">${val}</span></div>
-    <div class="row"><button class="btn" id="rate-save">${cur?"עדכון הציון":"שמירת הציון"}</button><span class="small muted" id="rate-msg"></span></div>`:""}
+    <h2>${open?`מחכים לך ${open===1?"ציון":open+" ציונים"}`:"הציונים שנתת"}</h2>
+    <p class="muted small">כולם קיבלו היום את השאלה הזו עליך. ${gw(me,"תן","תני")} ציון 0 עד 100 לכל תשובה, לפי כמה היא קולעת.</p>
+    <h3>${esc(items[0].r.title)}</h3>
+    ${items.map(i=>{const id=i.r.asker,cur=S.ratings[id],val=S.rateDrafts[id]??(cur?cur.score:50);
+      if(!i.played)return `<div class="grp"><div class="ans">${esc(PNAME[id])} <span class="who">עוד לא שיחק/ה</span></div></div>`;
+      if(!i.text)return `<div class="grp"><div class="ans">${esc(PNAME[id])} <span class="who">לא כתב/ה תשובה</span></div></div>`;
+      return `<div class="rate-item">
+        <div class="small muted">${esc(PNAME[id])}</div>
+        <div class="banner" style="font-size:18px">${esc(i.text)}</div>
+        <div class="row"><input type="range" data-rate="${id}" aria-label="ציון לתשובה של ${esc(PNAME[id])}" min="0" max="100" step="10" value="${val}" style="flex:1"><span class="secs" id="rv-${id}">${val}</span></div>
+        <div class="row"><button class="btn ${cur&&S.rateDrafts[id]==null?"ghost":""}" data-rate-save="${id}" data-cid="${esc(i.r.cid)}">${cur?"עדכון הציון":"שמירת הציון"}</button><span class="small muted" id="rm-${id}">${cur?`נשמר: ${cur.score}`:""}</span></div>
+      </div>`}).join("")}
+    <div class="small muted">${done} מתוך ${items.length} קיבלו ציון.</div>
   </div>`;
 }
 function resultsView(){
   const R=computeDay(), mine=myPlay();
   const missing=PLAYERS.filter(p=>!S.plays.some(x=>x.player===p.id)).map(p=>p.name);
   const order=allRounds(S.today);
-  const totals=Object.entries(R.totals).sort((a,b)=>b[1]-a[1]);
+  const totals=Object.entries(R.totals).sort((a,b)=>b[1]-a[1]), plan=dayPlan(S.today), winner=(totals.find(([id])=>id!==plan.star)||[])[0];
   return `${S.practiceDone?`<div class="banner">זה היה משחק אימון ולא נשמר. אלה התוצאות הרשמיות של היום.</div>`:""}
   <div class="card">
     <h2>תוצאות היום</h2>
@@ -387,11 +403,11 @@ function resultsView(){
     ${S.judgeError?`<div class="banner">${esc(S.judgeError)}</div>`:""}
     ${!SHOW_SCORES?`<p class="small muted">ה-AI בודק כל תשובה. <b>תשובה ייחודית</b> היא נכונה ואף אחד אחר לא כתב אותה. תשובה שה-AI לא קיבל מסומנת <b>נפסלה</b>, עם הסיבה. אם היא בעצם נכונה, מי שכתב/ה אותה לוחץ/ת על <b>ערעור</b> והיא מתקבלת.</p>`:""}
     ${!SHOW_SCORES?(missing.length?`<p class="small muted">עוד לא שיחקו: ${esc(missing.join(", "))}. התשובות שלהם יופיעו כאן כשיסיימו.</p>`:`<p class="small muted">כל הצוות שיחק היום.</p>`):missing.length?`<p class="small muted">ניקוד זמני. עוד לא שיחקו: ${esc(missing.join(", "))}. הניקוד יתעדכן כשהם יסיימו.</p>`:`<p class="small muted">כל הצוות שיחק. זה הניקוד הסופי של היום.</p>`}
-    ${SHOW_SCORES?`<table><tbody>${totals.map(([id,s],i)=>`<tr class="${i===0?"lead":""}"><td>${i===0?"👑 ":""}${esc(PNAME[id]||id)}</td><td class="num">${s}</td></tr>`).join("")}</tbody></table>`:""}
+    ${SHOW_SCORES?`<table><tbody>${totals.map(([id,s],i)=>`<tr class="${id===winner?"lead":""}"><td>${id===winner?"👑 ":id===plan.star?"⭐ ":""}${esc(PNAME[id]||id)}</td><td class="num">${s}</td></tr>`).join("")}</tbody></table>`:""}
   </div>
   <div class="card">
-    ${R.team.length?`<div class="res-round"><div class="round-no">שאלות הצוות</div>
-      ${R.team.map(t=>`<div class="grp ${t.round.asker===S.me?"me":""}"><div class="ans"><div class="why">${esc(PNAME[t.round.asker])} על ${esc(PNAME[t.round.subject])}: ${esc(t.round.title)}</div>${t.text?esc(t.text):"(בלי תשובה)"}</div><div class="pts"><span class="tag ${t.rating!=null?"uniq":""}">${t.rating!=null?`ציון ${t.rating}`:`מחכה לציון של ${esc(PNAME[t.round.subject])}`}</span></div></div>`).join("")}</div>`:""}
+    ${R.team.length?`<div class="res-round"><div class="round-no">שאלת הצוות על ${esc(PNAME[plan.star])} ⭐</div><h3>${esc(R.team[0].round.title)}</h3>
+      ${R.team.map(t=>`<div class="grp ${t.round.asker===S.me?"me":""}"><div class="ans">${t.text?esc(t.text):"(בלי תשובה)"} <span class="who">${esc(PNAME[t.round.asker])}</span></div><div class="pts"><span class="tag ${t.rating!=null?"uniq":""}">${t.rating!=null?`ציון ${t.rating}`:`מחכה לציון של ${esc(PNAME[t.round.subject])}`}</span></div></div>`).join("")}</div>`:""}
     ${order.map((r,i)=>{if(r.type==="team")return "";const x=R.rounds[r.cid];if(!x||(!x.groups.length&&!x.bad.length))return "";
       return `<div class="res-round"><div class="round-no">${r.type==="team"?"שאלת הצוות":"קטגוריה"}</div><h3>${esc(r.title)}${r.cond?` <span class="cond">· ${esc(r.cond)}</span>`:""}</h3>
       ${x.groups.map(G=>`<div class="grp ${G.who.includes(S.me)?"me":""}"><div class="ans">${esc(G.label)} <span class="who">${esc(G.who.map(w=>PNAME[w]).join(", "))}</span></div><div class="pts">${SHOW_SCORES?G.pts:`<span class="tag ${G.who.length===1?"uniq":""}">${G.who.length===1?"✓ תשובה ייחודית":`✓ ${G.who.length} ענו את זה`}</span>`}</div></div>`).join("")}
@@ -405,10 +421,10 @@ function bindCommon(){
   $("#start")&&($("#start").onclick=startGame);
   $("#show-res")&&($("#show-res").onclick=()=>{S.practiceDone=false;S.view="results";render();maybeJudge();scrollTo(0,0)});
   $("#home")&&($("#home").onclick=()=>{S.view="home";render();scrollTo(0,0)});
-  const rg=$("#rate");if(rg){rg.oninput=()=>{S.rateDraft=+rg.value;$("#rate-val").textContent=rg.value}}
-  $("#rate-save")&&($("#rate-save").onclick=async()=>{const r=teamAbout(S.today,S.me);if(!S.db||!r)return;const b=$("#rate-save");b.disabled=true;
-    try{await api.save({kind:"rating",date:S.today,subject:S.me,asker:r.asker,cid:r.cid,score:+$("#rate").value});S.rateDraft=null;await poll(true)}
-    catch(e){$("#rate-msg").textContent="הציון לא נשמר, נסו שוב";b.disabled=false}});
+  document.querySelectorAll("[data-rate]").forEach(rg=>rg.oninput=()=>{S.rateDrafts[rg.dataset.rate]=+rg.value;$("#rv-"+rg.dataset.rate).textContent=rg.value});
+  document.querySelectorAll("[data-rate-save]").forEach(b=>b.onclick=async()=>{if(!S.db)return;const id=b.dataset.rateSave,inp=document.querySelector(`[data-rate="${id}"]`);b.disabled=true;
+    try{await api.save({kind:"rating",date:S.today,subject:S.me,asker:id,cid:b.dataset.cid,score:+inp.value});delete S.rateDrafts[id];await poll(true);render()}
+    catch(e){$("#rm-"+id).textContent="הציון לא נשמר, נסו שוב";b.disabled=false}});
   document.querySelectorAll("[data-appeal]").forEach(b=>b.onclick=async()=>{
     if(!S.db)return;b.disabled=true;b.textContent="מאשר…";
     try{await api.save({kind:"appeal",date:S.today,cid:b.dataset.appeal,t:b.dataset.t,by:S.me});await poll(true)}catch(e){b.textContent="הערעור לא נשמר, נסו שוב";b.disabled=false}});
@@ -418,6 +434,7 @@ function bindCommon(){
 // ---- game ----
 let tick=null;
 function startGame(){
+  if(!isGameDay(dateKey()))return;
   if(dateKey()!==S.today){S.today=dateKey();S.plays=[];S.judge=null;S.appeals={};S.ratings={};lastState="";poll(true)}
   S.practice=!!myPlay();
   S.game={rounds:roundsFor(S.today,S.me),i:0,answers:[]};S.view="game";showRound();

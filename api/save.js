@@ -24,8 +24,10 @@ export default async function handler(req, res) {
       }
       case "rating": {
         const score = Math.max(0, Math.min(100, Math.round(Number(b.score) || 0)));
+        // The star of the day rates each teammate's answer about them: one rating per asker.
         const doc = { date: b.date, subject: player(b.subject), asker: player(b.asker), cid: str(b.cid, 40), score, at };
-        await r.hset(K.ratings(b.date), { [doc.subject]: JSON.stringify(doc) });
+        if (doc.subject === doc.asker) throw bad("self_rating");
+        await r.hset(K.ratings(b.date), { [doc.asker]: JSON.stringify(doc) });
         return send(res, 200, { ok: true });
       }
       case "appeal": {
@@ -37,7 +39,7 @@ export default async function handler(req, res) {
       case "scores": {
         const d = b.doc || {}, totals = {};
         for (const id of PLAYER_IDS) if (d.totals && id in d.totals) totals[id] = Math.round(Number(d.totals[id]) || 0);
-        const doc = { date: b.date, totals, final: !!d.final, players: Object.keys(totals).length };
+        const doc = { date: b.date, totals, final: !!d.final, players: Object.keys(totals).length, star: PLAYER_IDS.includes(d.star) ? d.star : null };
         await r.hset(K.scores, { [b.date]: JSON.stringify(doc) });
         return send(res, 200, { ok: true });
       }
