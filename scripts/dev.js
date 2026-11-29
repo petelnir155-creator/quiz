@@ -6,7 +6,7 @@ import path from "node:path";
 
 const root = path.resolve("public");
 const types = { ".html": "text/html; charset=utf-8", ".jpg": "image/jpeg", ".js": "text/javascript", ".css": "text/css" };
-const routes = { "/api/state": "../api/state.js", "/api/save": "../api/save.js", "/api/judge": "../api/judge.js" };
+const routes = Object.fromEntries(["state", "save", "judge", "health", "migrate"].map((n) => ["/api/" + n, `../api/${n}.js`]));
 
 http.createServer(async (req, res) => {
   const p = new URL(req.url, "http://x").pathname;
